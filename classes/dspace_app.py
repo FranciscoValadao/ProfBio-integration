@@ -70,9 +70,57 @@ class Dspace:
             #TODO Create error logs
             ...
 
-    def get_bearer(self, auth_response):
-        return auth_response.headers['Authorization'].split(' ')[1]
+    def create_workspace_items(self):
+
+        owning_collection = 'b161420b-5aeb-4df5-8eff-18d856610e09'
+        url = self.dspaceresturl + f'api/submission/workspaceitems?owningCollection={owning_collection}'
+
+        payload = json.dumps({
+            "metadata": {
+                "dc.title": [
+                {
+                    "value": "Título do teste"
+                }
+                ],
+                "dc.description": [
+                {
+                    "value": "Descrição do teste"
+                }
+                ],
+                "dc.type": [
+                {
+                    "value": "Texto"
+                }
+                ]
+            },
+            "collection": "b161420b-5aeb-4df5-8eff-18d856610e09"
+            })
+
+        headers = {
+        'Content-Type': 'application/json',
+        'X-XSRF-TOKEN': self.csrf,
+        'Cookie': self.csrf_cookies,
+        'Authorization': self.bearer
+        }
+
+        response = requests.request("POST", url, headers=headers, data=payload)
+        return response
+
+    def upload_pdf(self, id):
+        url = self.dspaceresturl + f'api/submission/workspaceitems/{id}'
+        headers = {
+        'X-XSRF-TOKEN': self.csrf,
+        'Cookie': self.csrf_cookies,
+        'Authorization': self.bearer
+        }
+        with open(r'C:/Users/JoãoDias/Documents/ps/ProfBio-integration/dspace_test_file.pdf', 'rb') as f:
+            files = {
+                'file': ('dspace_test_file.pdf', f, 'application/pdf')
+            }
+            response = requests.request("POST", url, headers=headers, files=files)
+        return response
 
 if __name__ == '__main__':
     dspace = Dspace()
+    response = dspace.upload_pdf(4)
     #TODO Create insert functions
