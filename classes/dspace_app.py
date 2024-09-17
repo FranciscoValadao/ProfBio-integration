@@ -1,6 +1,7 @@
 import requests
 from dotenv import load_dotenv
 import os
+import json
 
 load_dotenv()
 
@@ -15,9 +16,7 @@ class Dspace:
 
     def get_csrf(self):
         url = self.dspaceresturl + 'api/security/csrf'
-        headers = {}
-        payload = {}
-        response = requests.request("GET", url, headers=headers, data=payload)
+        response = requests.request("GET", url, headers={}, data={})
         if response.status_code == 204:
             xsrf = response.headers['DSPACE-XSRF-TOKEN']
         else:
@@ -25,6 +24,34 @@ class Dspace:
             #TODO Create erros logs
         csrf_cookies = response.headers['Set-Cookie'].split(';')[0]
         return xsrf, csrf_cookies
+
+    def get_bearer(self, auth_response):
+        return auth_response.headers['Authorization'].split(' ')[1]
+
+    def get_collections(self):
+        url = self.dspaceresturl + '/api/core/collections'
+        headers = {
+            'DSPACE-XSRF-TOKEN': self.csrf,
+            'Authorization': self.bearer
+            }
+
+        response = requests.request("GET", url, headers=headers, data={})
+        return response
+
+    def get_workspace_item(self, id=None):
+        if id:
+            url = self.dspaceresturl + f'/api/submission/workspaceitems/{id}'
+        else:
+            url = self.dspaceresturl + f'/api/submission/workspaceitems'
+
+        headers = {
+            'DSPACE-XSRF-TOKEN': self.csrf,
+            'Cookie':self.csrf_cookies,
+            'Authorization': self.bearer
+            }
+
+        response = requests.request("GET", url, headers=headers)
+        return response
 
     def auth(self):
         url = self.dspaceresturl + 'api/authn/login'
