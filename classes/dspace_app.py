@@ -9,6 +9,8 @@ class Dspace:
         self.dspaceresturl = os.getenv('DSPACE')
         self.username = os.getenv('DSPACE_user')
         self.password = os.getenv('DSPACE_pass')
+        self.csfr, self.csrf_cookies = self.get_csrf()
+        self.auth_response = self.auth()
 
     def get_csrf(self):
         url = self.dspaceresturl + 'api/security/csrf'
@@ -20,9 +22,8 @@ class Dspace:
         else:
             xsrf = None
             #TODO Create erros logs
-        self.csrf = xsrf
-        self.csrf_cookies = response.headers['Set-Cookie'].split(';')[0]
-        return xsrf
+        csrf_cookies = response.headers['Set-Cookie'].split(';')[0]
+        return xsrf, csrf_cookies
 
     def auth(self):
         url = self.dspaceresturl + 'api/authn/login'
@@ -44,6 +45,4 @@ class Dspace:
 
 if __name__ == '__main__':
     dspace = Dspace()
-    xsrf = dspace.get_csrf()
-    auth = dspace.auth()
     #TODO Create insert functions
