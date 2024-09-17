@@ -9,8 +9,9 @@ class Dspace:
         self.dspaceresturl = os.getenv('DSPACE')
         self.username = os.getenv('DSPACE_user')
         self.password = os.getenv('DSPACE_pass')
-        self.csfr, self.csrf_cookies = self.get_csrf()
-        self.auth_response = self.auth()
+        self.csrf, self.csrf_cookies = self.get_csrf()
+        auth_response = self.auth()
+        self.bearer = self.get_bearer(auth_response)
 
     def get_csrf(self):
         url = self.dspaceresturl + 'api/security/csrf'
@@ -37,11 +38,13 @@ class Dspace:
 
         response = requests.request("POST", url, headers=headers, data=payload)
         if response.status_code == 200:
-            self.bearer = response.headers['Authorization'].split(' ')[1]
+            return response
         else:
-            #TODO Create erros logs
-            self.bearer = None
-        return response
+            #TODO Create error logs
+            ...
+
+    def get_bearer(self, auth_response):
+        return auth_response.headers['Authorization'].split(' ')[1]
 
 if __name__ == '__main__':
     dspace = Dspace()
