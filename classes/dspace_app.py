@@ -32,7 +32,7 @@ class Dspace:
 
     def get_csrf(self):
         url = self.dspaceresturl + 'api/security/csrf'
-        response = requests.request("GET", url, headers={}, data={})
+        response = requests.get(url, headers={}, data={})
         if response.status_code == 204:
             xsrf = response.headers['DSPACE-XSRF-TOKEN']
         else:
@@ -51,8 +51,6 @@ class Dspace:
             'Authorization': self.bearer
             }
 
-        response = requests.request("GET", url, headers=headers, data={})
-        return response
         response = requests.get(url, headers=self.headers, data={})
 
     def get_workspace_item(self, id=None):
@@ -66,9 +64,12 @@ class Dspace:
             'Cookie':self.csrf_cookies,
             'Authorization': self.bearer
             }
+        response = requests.get(url, headers=self.headers)
+        return response.json()
 
         response = requests.request("GET", url, headers=headers)
         response = requests.get(url, headers=self.headers)
+        return response.json()
         response = requests.get(url, headers=self.headers)
         return response
 
@@ -82,11 +83,10 @@ class Dspace:
         'Cookie': self.csrf_cookies
         }
 
-        response = requests.request("POST", url, headers=headers, data=payload)
         headers = self.headers
         response = requests.patch(url, headers=headers, data=json.dumps(payload))
         if response.status_code == 200:
-            return response
+            return response.json()
         else:
             #TODO Create error logs
             ...
@@ -141,6 +141,7 @@ class Dspace:
             response = requests.request("POST", url, headers=headers, files=files)
         return response
             response = requests.post(url, headers=self.headers,data=payload, files=files)
+        return response.json()
 
 if __name__ == '__main__':
     dspace = Dspace()
