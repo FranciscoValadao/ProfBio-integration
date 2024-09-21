@@ -45,13 +45,16 @@ class Dspace:
         return auth_response.headers['Authorization'].split(' ')[1]
 
     def get_collections(self):
-        url = self.dspaceresturl + '/api/core/collections'
-        headers = {
-            'DSPACE-XSRF-TOKEN': self.csrf,
-            'Authorization': self.bearer
-            }
-
+        url = self.dspaceresturl + 'api/core/collections'
         response = requests.get(url, headers=self.headers, data={})
+        r_json = response.json()
+        n_pages = r_json['page']['totalPages']
+        collections = r_json['_embedded']['collections']
+        for page in (range(1, n_pages)):
+            response = requests.get(url + f'?page={page}', headers=self.headers, data={})
+            r_json = response.json()
+            collections.extend(r_json['_embedded']['collections'])
+        return collections
 
     def get_workspace_item(self, id=None):
         if id:
