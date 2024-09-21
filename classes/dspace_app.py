@@ -17,6 +17,18 @@ class Dspace:
                    'Authorization': self.bearer,
                    'Cookie':self.csrf_cookies}
 
+    def auth(self):
+        url = self.dspaceresturl + 'api/authn/login'
+        payload = f'user={self.username}&password={self.password}'
+        headers = {'X-XSRF-TOKEN': self.csrf,
+                   'Cookie':self.csrf_cookies}
+        headers['Content-Type'] = 'application/x-www-form-urlencoded'
+        response = requests.post(url, headers=headers, data=payload)
+        if response.status_code == 200:
+            return response
+        else:
+            #TODO Create error logs
+            ...
 
     def get_csrf(self):
         url = self.dspaceresturl + 'api/security/csrf'
