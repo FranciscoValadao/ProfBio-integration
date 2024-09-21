@@ -13,6 +13,10 @@ class Dspace:
         self.csrf, self.csrf_cookies = self.get_csrf()
         auth_response = self.auth()
         self.bearer = self.get_bearer(auth_response)
+        self.headers = {'X-XSRF-TOKEN': self.csrf,
+                   'Authorization': self.bearer,
+                   'Cookie':self.csrf_cookies}
+
 
     def get_csrf(self):
         url = self.dspaceresturl + 'api/security/csrf'
@@ -37,6 +41,7 @@ class Dspace:
 
         response = requests.request("GET", url, headers=headers, data={})
         return response
+        response = requests.get(url, headers=self.headers, data={})
 
     def get_workspace_item(self, id=None):
         if id:
@@ -51,6 +56,8 @@ class Dspace:
             }
 
         response = requests.request("GET", url, headers=headers)
+        response = requests.get(url, headers=self.headers)
+        response = requests.get(url, headers=self.headers)
         return response
 
     def auth(self):
@@ -64,6 +71,8 @@ class Dspace:
         }
 
         response = requests.request("POST", url, headers=headers, data=payload)
+        headers = self.headers
+        response = requests.patch(url, headers=headers, data=json.dumps(payload))
         if response.status_code == 200:
             return response
         else:
@@ -119,6 +128,7 @@ class Dspace:
             }
             response = requests.request("POST", url, headers=headers, files=files)
         return response
+            response = requests.post(url, headers=self.headers,data=payload, files=files)
 
 if __name__ == '__main__':
     dspace = Dspace()
