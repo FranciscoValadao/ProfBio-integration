@@ -29,6 +29,23 @@ class OJS:
             relevant_info[new_id]['title'] = sub['publications'][0]['title']
             relevant_info[new_id]['subtitle'] = sub['publications'][0]['subtitle']
         return relevant_info
+    
+    def analyze_status(self, relevant_info):
+
+        for sub in relevant_info:
+            match sub['status']: #TODO verificar existencia de outros status e decidir o que fazer com eles
+                case 'Em fila':
+                    #TODO add to Agendado's list
+                    ...
+                case 'Aprovado':
+                    #TODO collect_article()
+                    #TODO collect_params()
+                    ...
+                case 'Recusado':
+                    #TODO add to Recusado's list
+                    ...
+        ...
+
 if __name__ == '__main__':
     OJS = OJS()
     submissions = OJS.get_submissions()
