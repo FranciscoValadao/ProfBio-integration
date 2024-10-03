@@ -18,6 +18,18 @@ class OJS:
         response = requests.get(url, headers=headers)
         return response.json()
 
+    def get_relevant_infos_from_submission(self, submissions):
+        relevant_info = {}
+        for sub in submissions['items']:
+            new_id = sub['id']
+            relevant_info[new_id] = {}
+            relevant_info[new_id]['status'] = sub['statusLabel']
+            relevant_info[new_id]['dateSubmitted'] = sub['dateSubmitted']
+            relevant_info[new_id]['dateLastActivity'] = sub['dateLastActivity']
+            relevant_info[new_id]['title'] = sub['publications'][0]['title']
+            relevant_info[new_id]['subtitle'] = sub['publications'][0]['subtitle']
+        return relevant_info
 if __name__ == '__main__':
     OJS = OJS()
-    response = OJS.get_submissions()
+    submissions = OJS.get_submissions()
+    relevant_info = OJS.get_relevant_infos_from_submission(submissions)
