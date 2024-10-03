@@ -15,7 +15,7 @@ class OJS:
     def get_submissions(self):
         url = self.OJSresturl + '/revista/api/v1/submissions'
         headers={"Authorization": self.auth}
-        response = requests.request("GET", url, headers=headers)
+        response = requests.get(url, headers=headers)
         return response.json()
 
 if __name__ == '__main__':
