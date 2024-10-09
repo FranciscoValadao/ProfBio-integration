@@ -53,9 +53,14 @@ class OJS:
 
     def download_file(self, url):
         headers={'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36 Edg/129.0.0.0',
-                 "Cookie": 'OJSSID=3a18ba6a217a06809d5f9c441b5c6e6c'}
+                 "Cookie": 'OJSSID=e584ifelmqj0igr2lajp4l31dj'} #esse id é o do navegador, valido até 8 de novembro - precisamos de uma forma de obter um id equivalente via codigo
         response =  requests.request("GET", url, headers=headers)
         pdf_file_content = response.content
+        if response.status_code == 200:
+            # Save the downloaded file
+            with open('downloaded_file.pdf', 'wb') as f:
+                f.write(response.content)
+            print('File downloaded successfully.')
         return response.content
 
 if __name__ == '__main__':
