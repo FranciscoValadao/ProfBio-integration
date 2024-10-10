@@ -58,8 +58,8 @@ class OJS:
                         pass
         return status_dict
 
-    def get_submission_files(self, submissionId):
-        url = self.OJSresturl + f'/revista/api/v1/submissions/{submissionId}/files'
+    def get_submission_files(self, submission_id):
+        url = self.OJSresturl + f'/revista/api/v1/submissions/{submission_id}/files'
         response = self.session.get(url)
         return response.json()
 
@@ -77,8 +77,20 @@ class OJS:
             print('File downloaded successfully.')
         return response.content
 
+    def get_publication(self, publication_id, submission_id):
+        url = self.OJSresturl + f'/revista/api/v1/submissions/{submission_id}/publications/{publication_id}'
+        response = self.session.get(url)
+        data = response.json()
+        return data
+
+    def get_metadata_publication(self, publication):
+        return publication['keywords']
+
+
 if __name__ == '__main__':
     ojs = OJS()
+    publication = ojs.get_publication(5,5)
+    metadata = ojs.get_metadata(publication)
     download_url = ojs.get_submission_file_url(4, 5)
     if download_url:
         pdf = ojs.download_file(download_url)
