@@ -47,7 +47,7 @@ class OJS:
 
     def get_submissions(self):
         logger.debug("Fetching submissions.")
-        url = self.OJSresturl + '/revista/api/v1/submissions'
+        url = self.OJSresturl + '/submissions'
 
         response = self.session.get(url)
         data = response.json()
@@ -72,13 +72,13 @@ class OJS:
         return status_dict
 
     def get_submission_file_id(self, submission_id):
-        url = self.OJSresturl + f'/revista/api/v1/submissions/{submission_id}/files'
+        url = self.OJSresturl + f'/submissions/{submission_id}/files'
         response = self.session.get(url)
         file_id = response.json().get('items', [])[0].get('fileId', None)
         return file_id
 
     def get_submission_file_url(self, file_id, submission_id):
-        url = self.OJSresturl + f'/revista/api/v1/submissions/{submission_id}/files/{file_id}?stageId=1'
+        url = self.OJSresturl + f'/submissions/{submission_id}/files/{file_id}?stageId=1'
         response = self.session.get(url)
         data = response.json()
         return data.get('url', None)
@@ -92,7 +92,7 @@ class OJS:
         return response.content
 
     def get_publication(self, publication_id, submission_id):
-        url = self.OJSresturl + f'/revista/api/v1/submissions/{submission_id}/publications/{publication_id}'
+        url = self.OJSresturl + f'/submissions/{submission_id}/publications/{publication_id}'
         response = self.session.get(url)
         data = response.json()
         return data
