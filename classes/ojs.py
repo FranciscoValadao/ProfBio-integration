@@ -2,6 +2,7 @@ import requests
 from dotenv import load_dotenv
 import os
 import re
+from bs4 import BeautifulSoup
 
 from loguru import logger
 
@@ -97,9 +98,26 @@ class OJS:
         data = response.json()
         return data
 
+    def get_categories_ids(self):
+        url = 'https://submissaorepositorio-hml.profbio.ufmg.br/revista/$$$call$$$/grid/settings/category/category-category-grid/edit-category?'
+        response = self.session.get(url)
+        page_content = response.json()['content']
+        soup = BeautifulSoup(page_content, 'html.parser')
+        options = soup.find_all('option')
+        categories_ids = {}
+        for opt in options:
+            try:
+                id = int(opt.get('value'))
+            except:
+                continue
+            category = opt.text
+            categories_ids[id] = category
+        self.category = categories_ids
+        ...
 
 if __name__ == '__main__':
     OJS = OJS()
+    OJS.get_categories_ids()
     submissions = OJS.get_submissions()
     relevant_info = OJS.get_relevant_infos_from_submission(submissions)
 
