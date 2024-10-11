@@ -97,33 +97,6 @@ class OJS:
         data = response.json()
         return data
 
-    def get_relevant_infos_from_submission(self, submissions):
-        relevant_info = {}
-        for sub in submissions['items']:
-            new_id = sub['id']
-            relevant_info[new_id] = {}
-            relevant_info[new_id]['status'] = sub['statusLabel']
-            relevant_info[new_id]['dateSubmitted'] = sub['dateSubmitted']
-            relevant_info[new_id]['dateLastActivity'] = sub['dateLastActivity']
-            relevant_info[new_id]['title'] = sub['publications'][0]['title']
-            relevant_info[new_id]['subtitle'] = sub['publications'][0]['subtitle']
-        return relevant_info
-    
-    def analyze_status(self, relevant_info):
-
-        for sub in relevant_info:
-            match sub['status']: #TODO verificar existencia de outros status e decidir o que fazer com eles
-                case 'Em fila':
-                    #TODO add to Agendado's list
-                    ...
-                case 'Aprovado':
-                    #TODO collect_article()
-                    #TODO collect_params()
-                    ...
-                case 'Recusado':
-                    #TODO add to Recusado's list
-                    ...
-        ...
 
 if __name__ == '__main__':
     OJS = OJS()
