@@ -43,7 +43,7 @@ class Dspace:
                 logger.error(f'Invalid Auth token. {e}')
             return bearer
         else:
-            logger.error('Auth request failed.')
+            logger.error(f'Auth request failed. Status:{response.status_code}')
             return None
 
     def get_csrf(self):
@@ -59,7 +59,7 @@ class Dspace:
             except Exception as e:
                 logger.error(f'Failed to collect CSRF. {e}')
         else:
-            logger.critical('CSRF request failed.')
+            logger.critical(f'CSRF request failed. Status:{response.status_code}')
         return xsrf, csrf_cookies
 
     def get_collections(self):
@@ -76,9 +76,9 @@ class Dspace:
                     collections.extend(r_json['_embedded']['collections'])
                     logger.success('Collection pages collected.')
                 else:
-                    logger.error('Failed request collections pages.')
+                    logger.error(f'Failed request collections pages. Status:{response.status_code}')
         else:
-            logger.error('Failed request collections.')
+            logger.error(f'Failed request collections. Status:{response.status_code}')
         return collections
 
     def get_workspace_item(self, id=None):
@@ -116,7 +116,7 @@ class Dspace:
             logger.success('Auth status retrieved.')
             return response
         else:
-            logger.error(f'Failed to get auth status.')
+            logger.error(f'Failed to get auth status. Status:{response.status_code}')
             return None
 
     def get_license(self):
@@ -129,8 +129,8 @@ class Dspace:
             logger.success('License granted.')
             return response.json()
         else:
-            logger.error(f'Failed to grant license. Status code: {response.status_code}')
-            return {"error": f"Falha ao conceder licença. Código de status: {response.status_code}", "details": response.text}
+            logger.error(f'Failed to grant license. Status: {response.status_code}')
+            return {"error": f"Failed to grant license. Status: {response.status_code}", "details": response.text}
 
     def create_workspace_items(self, id):
         url = self.dspaceresturl + f'api/submission/workspaceitems?owningCollection={id}'
