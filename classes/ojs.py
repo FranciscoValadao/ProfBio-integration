@@ -14,7 +14,7 @@ load_dotenv()
 
 class OJS:
     def __init__(self):
-        logger.info("Initializing OJS class.")
+        logger.debug("Initializing OJS class.")
         self.OJSresturl = os.getenv('OJS')
         self.username = os.getenv('OJS_user')
         self.password = os.getenv('OJS_pass')
@@ -23,16 +23,17 @@ class OJS:
         self.session.headers.update({"Authorization": self.auth})
         self.csrf = self.get_csrf()
         self.ssid = self.get_ssid()
-        logger.info("OJS class initialized successfully.")
+        logger.debug("OJS class initialized successfully.")
+        logger.success('teste')
 
     def get_submissions(self):
-        logger.info("Fetching submissions.")
+        logger.debug("Fetching submissions.")
         url = self.OJSresturl + '/revista/api/v1/submissions'
         response = self.session.get(url)
         if response.status_code == 200:
             data = response.json()
             self.submissions = data
-            logger.info("Submissions collected.")
+            logger.debug("Submissions collected.")
             return data
         else:
             logger.error(f"Failed to fetch submissions. Status code: {response.status_code}")
@@ -45,7 +46,7 @@ class OJS:
             resultado = re.search(r'value="([a-zA-Z0-9]+)"', texto)
             csrf_token = resultado.group(1) if resultado else None
             if csrf_token:
-                logger.info("CSRF token collected.")
+                logger.debug("CSRF token collected.")
                 return csrf_token
             else:
                 logger.error("Failed to collect CSRF.")
@@ -65,7 +66,7 @@ class OJS:
         response = self.session.post('https://submissaorepositorio-hml.profbio.ufmg.br/index/login/signIn', data=payload)
         if response.status_code == 200:
             ssid = response.headers.get('Set-Cookie', '').split(';')[0]
-            logger.info("Session ID (SSID) collected.")
+            logger.debug("Session ID (SSID) collected.")
             return ssid
         else:
             logger.error(f"SSID request failed. Status: {response.status_code}")
@@ -88,32 +89,32 @@ class OJS:
                         case _:
                             logger.warning(f"Unknown publication status: {pub.get('status')}")
                             pass
-            logger.info("Publications separated by status successfully.")
+            logger.debug("Publications separated by status successfully.")
             return status_dict
         else:
             logger.error("No submissions data available to separate publications.")
             return status_dict
 
     def get_submission_files(self, submission_id):
-        logger.info(f"Fetching files for submission ID: {submission_id}.")
+        logger.debug(f"Fetching files for submission ID: {submission_id}.")
         url = self.OJSresturl + f'/revista/api/v1/submissions/{submission_id}/files'
         response = self.session.get(url)
         if response.status_code == 200:
-            logger.info(f"Files for submission ID {submission_id} collected.")
+            logger.debug(f"Files for submission ID {submission_id} collected.")
             return response.json()
         else:
             logger.error(f"Submission ID request failed. {submission_id}. Status: {response.status_code}")
             return None
 
     def get_submission_file_url(self, file_id, submission_id):
-        logger.info(f"Fetching file URL for file ID {file_id} and submission ID {submission_id}.")
+        logger.debug(f"Fetching file URL for file ID {file_id} and submission ID {submission_id}.")
         url = self.OJSresturl + f'/revista/api/v1/submissions/{submission_id}/files/{file_id}?stageId=1'
         response = self.session.get(url)
         if response.status_code == 200:
             data = response.json()
             file_url = data.get('url', None)
             if file_url:
-                logger.info("File URL collected.")
+                logger.debug("File URL collected.")
                 return file_url
             else:
                 logger.error("File URL not found.")
@@ -123,24 +124,24 @@ class OJS:
             return None
 
     def download_file(self, url):
-        logger.info(f"Downloading file from URL: {url}")
+        logger.debug(f"Downloading file from URL: {url}")
         response = self.session.post(url)
         if response.status_code == 200:
             with open('downloaded_file.pdf', 'wb') as f:
                 f.write(response.content)
-            logger.info("File downloaded successfully.")
+            logger.debug("File downloaded successfully.")
             return response.content
         else:
             logger.error(f"Failed to download file. Status: {response.status_code}")
             return None
 
     def get_publication(self, publication_id, submission_id):
-        logger.info(f"Fetching publication ID {publication_id} for submission ID {submission_id}.")
+        logger.debug(f"Fetching publication ID {publication_id} for submission ID {submission_id}.")
         url = self.OJSresturl + f'/revista/api/v1/submissions/{submission_id}/publications/{publication_id}'
         response = self.session.get(url)
         if response.status_code == 200:
             data = response.json()
-            logger.info("Publication collected.")
+            logger.debug("Publication collected.")
             return data
         else:
             logger.error(f"Publication request failed. Status: {response.status_code}")
@@ -149,7 +150,7 @@ class OJS:
     def get_metadata_publication(self, publication):
         metadata = publication.get('keywords', {})
         if metadata:
-            logger.info("Metadata collected.")
+            logger.debug("Metadata collected.")
             return metadata
         else:
             logger.error("No metadata found in the publication.")
@@ -159,7 +160,7 @@ if __name__ == '__main__':
     ojs = OJS()
     submisions = ojs.get_submissions()
     publication = ojs.get_publication(5,5)
-    metadata = ojs.get_metadata(publication)
+    metadata = ojs.get_metadata_publication(publication)
     download_url = ojs.get_submission_file_url(4, 5)
     if download_url:
         pdf = ojs.download_file(download_url)
