@@ -4,7 +4,7 @@ import os
 import json
 from loguru import logger
 
-logger.add('dspace_logs.txt',
+logger.add('logs.txt',
            level='SUCCESS',
            mode='a',
            rotation='5 MB'
@@ -22,7 +22,7 @@ class Dspace:
         self.headers = {'X-XSRF-TOKEN': self.csrf,
                    'Authorization': self.bearer,
                    'Cookie':self.csrf_cookies}
-        logger.success('Dspace class initiated.')
+        logger.info('Dspace class initiated.')
 
     def get_bearer(self, auth_response):
         return auth_response.headers['Authorization'].split(' ')[1]
@@ -37,7 +37,7 @@ class Dspace:
         if response.status_code == 200:
             try:
                 bearer = self.get_bearer(response)
-                logger.success('Auth token collected.')
+                logger.info('Auth token collected.')
             except Exception as e:
                 bearer = None
                 logger.error(f'Invalid Auth token. {e}')
@@ -55,7 +55,7 @@ class Dspace:
             try:
                 xsrf = response.headers['DSPACE-XSRF-TOKEN']
                 csrf_cookies = response.headers['Set-Cookie'].split(';')[0]
-                logger.success('CSRF and Cookie collected.')
+                logger.info('CSRF and Cookie collected.')
             except Exception as e:
                 logger.error(f'Failed to collect CSRF. {e}')
         else:
@@ -74,7 +74,7 @@ class Dspace:
                 if response.status_code == 200:
                     r_json = response.json()
                     collections.extend(r_json['_embedded']['collections'])
-                    logger.success('Collection pages collected.')
+                    logger.info('Collection pages collected.')
                 else:
                     logger.error(f'Failed request collections pages. Status:{response.status_code}')
         else:
@@ -89,7 +89,7 @@ class Dspace:
 
         response = requests.get(url, headers=self.headers)
         if response.status_code == 200:
-            logger.success(f'Workspace item {id if id else "all"} collected.')
+            logger.info(f'Workspace item {id if id else "all"} collected.')
             return response.json()
         else:
             logger.error(f'Failed to get workspace item {id if id else "all"}. Status code: {response.status_code}')
@@ -99,7 +99,7 @@ class Dspace:
         url = self.dspaceresturl + 'api/integration/externalsources'
         response = requests.get(url, headers=self.headers)
         if response.status_code == 200:
-            logger.success('External sources collected.')
+            logger.info('External sources collected.')
             return response.json()
         else:
             logger.error(f'Failed to collect external sources. Status code: {response.status_code}')
@@ -113,7 +113,7 @@ class Dspace:
             if not auth_status.get('authenticated'):
                 logger.error('Authentication failed.')
                 return None
-            logger.success('Auth status retrieved.')
+            logger.info('Auth status retrieved.')
             return response
         else:
             logger.error(f'Failed to get auth status. Status:{response.status_code}')
@@ -126,7 +126,7 @@ class Dspace:
         payload = [{"op": "add", "path": "/sections/license/granted", "value": True}]
         response = requests.patch(url, headers=headers, data=json.dumps(payload))
         if response.status_code == 200:
-            logger.success('License granted.')
+            logger.info('License granted.')
             return response.json()
         else:
             logger.error(f'Failed to grant license. Status: {response.status_code}')
@@ -140,7 +140,7 @@ class Dspace:
                 payload = {"op": "add", "path": "/sections/license", "value": True}
                 response = requests.post(url, headers=self.headers, data=payload, files=files)
             if response.status_code == 200:
-                logger.success(f'Workspace item created for collection {id}.')
+                logger.info(f'Workspace item created for collection {id}.')
                 return response.json()
             else:
                 logger.error(f'Failed to create workspace item for collection {id}.')
