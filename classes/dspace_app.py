@@ -2,6 +2,13 @@ import requests
 from dotenv import load_dotenv
 import os
 import json
+from loguru import logger
+
+logger.add('logs.txt',
+           level='SUCCESS',
+           mode='a',
+           rotation='5 MB'
+           )
 
 load_dotenv()
 
@@ -11,11 +18,14 @@ class Dspace:
         self.username = os.getenv('DSPACE_user')
         self.password = os.getenv('DSPACE_pass')
         self.csrf, self.csrf_cookies = self.get_csrf()
-        auth_response = self.auth()
-        self.bearer = self.get_bearer(auth_response)
+        self.bearer = self.auth()
         self.headers = {'X-XSRF-TOKEN': self.csrf,
                    'Authorization': self.bearer,
                    'Cookie':self.csrf_cookies}
+        logger.debug('Dspace class initiated.')
+
+    def get_bearer(self, auth_response):
+        return auth_response.headers['Authorization'].split(' ')[1]
 
     def auth(self):
         url = self.dspaceresturl + 'api/authn/login'
@@ -25,35 +35,50 @@ class Dspace:
         headers['Content-Type'] = 'application/x-www-form-urlencoded'
         response = requests.post(url, headers=headers, data=payload)
         if response.status_code == 200:
-            return response
+            try:
+                bearer = self.get_bearer(response)
+                logger.debug('Auth token collected.')
+            except Exception as e:
+                bearer = None
+                logger.error(f'Invalid Auth token. {e}')
+            return bearer
         else:
-            #TODO Create error logs
-            ...
+            logger.error(f'Auth request failed. Status:{response.status_code}')
+            return None
 
     def get_csrf(self):
         url = self.dspaceresturl + 'api/security/csrf'
         response = requests.get(url, headers={}, data={})
+        xsrf = None
+        csrf_cookies = None
         if response.status_code == 204:
-            xsrf = response.headers['DSPACE-XSRF-TOKEN']
+            try:
+                xsrf = response.headers['DSPACE-XSRF-TOKEN']
+                csrf_cookies = response.headers['Set-Cookie'].split(';')[0]
+                logger.debug('CSRF and Cookie collected.')
+            except Exception as e:
+                logger.error(f'Failed to collect CSRF. {e}')
         else:
-            xsrf = None
-            #TODO Create erros logs
-        csrf_cookies = response.headers['Set-Cookie'].split(';')[0]
+            logger.critical(f'CSRF request failed. Status:{response.status_code}')
         return xsrf, csrf_cookies
-
-    def get_bearer(self, auth_response):
-        return auth_response.headers['Authorization'].split(' ')[1]
 
     def get_collections(self):
         url = self.dspaceresturl + 'api/core/collections'
         response = requests.get(url, headers=self.headers, data={})
-        r_json = response.json()
-        n_pages = r_json['page']['totalPages']
-        collections = r_json['_embedded']['collections']
-        for page in (range(1, n_pages)):
-            response = requests.get(url + f'?page={page}', headers=self.headers, data={})
+        if response.status_code == 200:
             r_json = response.json()
-            collections.extend(r_json['_embedded']['collections'])
+            n_pages = r_json['page']['totalPages']
+            collections = r_json['_embedded']['collections']
+            for page in (range(1, n_pages)):
+                response = requests.get(url + f'?page={page}', headers=self.headers, data={})
+                if response.status_code == 200:
+                    r_json = response.json()
+                    collections.extend(r_json['_embedded']['collections'])
+                    logger.debug('Collection pages collected.')
+                else:
+                    logger.error(f'Failed request collections pages. Status:{response.status_code}')
+        else:
+            logger.error(f'Failed request collections. Status:{response.status_code}')
         return collections
 
     def get_workspace_item(self, id=None):
@@ -61,56 +86,74 @@ class Dspace:
             url = self.dspaceresturl + f'api/submission/workspaceitems/{id}'
         else:
             url = self.dspaceresturl + f'api/submission/workspaceitems'
+
         response = requests.get(url, headers=self.headers)
-        return response.json()
+        if response.status_code == 200:
+            logger.debug(f'Workspace item {id if id else "all"} collected.')
+            return response.json()
+        else:
+            logger.error(f'Failed to get workspace item {id if id else "all"}. Status code: {response.status_code}')
+            return None
 
     def get_external_sources(self):
         url = self.dspaceresturl + 'api/integration/externalsources'
         response = requests.get(url, headers=self.headers)
-        return response.json()
+        if response.status_code == 200:
+            logger.debug('External sources collected.')
+            return response.json()
+        else:
+            logger.error(f'Failed to collect external sources. Status code: {response.status_code}')
+            return None
 
     def get_status(self):
         url = self.dspaceresturl + 'api/authn/status'
         response = requests.get(url, headers=self.headers)
-        if response.status_code != 200:
-            raise Exception(f'Failed to get auth status: {response.status_code}: {response.text}')
-            #TODO Create Logs
-        auth_status = response.json()
-        if not auth_status.get('authenticated'):
-            raise Exception('Authentication failed.')
-            #TODO Create Logs
-        return response
+        if response.status_code == 200:
+            auth_status = response.json()
+            if not auth_status.get('authenticated'):
+                logger.error('Authentication failed.')
+                return None
+            logger.debug('Auth status retrieved.')
+            return response
+        else:
+            logger.error(f'Failed to get auth status. Status:{response.status_code}')
+            return None
 
     def get_license(self):
         url = self.dspaceresturl + f"api/submission/workspaceitems/"
         headers = self.headers
         headers['Content-Type'] = 'application/json'
-        payload = [{"op": "add",
-                "path": "/sections/license/granted",
-                "value": True}]
+        payload = [{"op": "add", "path": "/sections/license/granted", "value": True}]
         response = requests.patch(url, headers=headers, data=json.dumps(payload))
         if response.status_code == 200:
+            logger.debug('License granted.')
             return response.json()
         else:
-            return {"error": f"Falha ao conceder licença. Código de status: {response.status_code}", "details": response.text}
+            logger.error(f'Failed to grant license. Status: {response.status_code}')
+            return {"error": f"Failed to grant license. Status: {response.status_code}", "details": response.text}
 
     def create_workspace_items(self, id):
         url = self.dspaceresturl + f'api/submission/workspaceitems?owningCollection={id}'
-        with open(r'C:/Users/JoãoDias/Documents/ps/ProfBio-integration/dspace_test_file.pdf', 'rb') as f:
-            files = {
-                'file': ('dspace_test_file.pdf', f, 'application/pdf')
-            }
-            payload = {"op": "add",
-                "path": "/sections/license",
-                "value": True}
-            response = requests.post(url, headers=self.headers,data=payload, files=files)
-        return response.json()
+        try:
+            with open(r'C:/Users/JoãoDias/Documents/ps/ProfBio-integration/dspace_test_file.pdf', 'rb') as f:
+                files = {'file': ('dspace_test_file.pdf', f, 'application/pdf')}
+                payload = {"op": "add", "path": "/sections/license", "value": True}
+                response = requests.post(url, headers=self.headers, data=payload, files=files)
+            if response.status_code == 200:
+                logger.debug(f'Workspace item created for collection {id}.')
+                return response.json()
+            else:
+                logger.error(f'Failed to create workspace item for collection {id}.')
+                return None
+        except Exception as e:
+            logger.error(f'Error while creating workspace item for collection {id}. {e}')
+            return None
 
 if __name__ == '__main__':
     dspace = Dspace()
     status = dspace.get_status()
     collections = dspace.get_collections()
-    collection_id = collections['_embedded']['collections'][0]['uuid']
+    collection_id = collections[0]['uuid']
     #license = dspace.get_license()
     witem = dspace.create_workspace_items(collection_id)
     #TODO Create insert functions
