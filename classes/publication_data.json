@@ -1,0 +1,130 @@
+{
+   "_href":"https://submissaorepositorio-hml.profbio.ufmg.br/revista/api/v1/submissions/5/publications/5",
+   "abstract":{
+      "pt_BR":"<p>O presente trabalho teve como objetivo elaborar, aplicar e avaliar um jogo de tabuleiro de caráter investigativo e cooperativo sobre o tema educação nutricional/metabolismo energético. Usado como estratégia lúdica, o jogo investigativo foi desenvolvido como material pedagógico para auxiliar os professores nas aulas de biologia do ensino médio regular. A partida inicia-se com os participantes sendo convocados a investigar o sumiço de alimentos após uma catástrofe natural ter mantido isolados os moradores de uma cidadezinha afastada. Neste cenário, cinco pessoas foram acusadas e os detetives deverão resolver o caso antes que todos acabem morrendo de fome. O tabuleiro e as cartas foram elaborados a partir de conceitos que envolvem o raciocínio lógico, a interpretação de gráficos, esquemas, tabelas, a diferença energética entre lipídeos, proteínas e carboidratos e a valorização do trabalho em grupo. Aspectos teóricos que\\xa0<br />constituem esta atividade educativa foram introduzidos com o objetivo de destacar pontos de ligação do conteúdo que está sendo trabalhado com o dia a dia dos alunos. A exemplo, a comparação entre bebidas energéticas e estimulantes a fim de identificar aspectos distintos entre elas. A atividade didática foi testada em turmas da terceira série do Ensino Médio e, com essa atividade, os discentes sentiram-se motivados a participar à medida que avançavam as casas no tabuleiro. A avaliação foi realizada a partir da\\xa0<br />análise de questionários aplicados e da observação da integração e motivação dos alunos durante a aplicação do jogo. A aplicação do jogo possibilitou maior interesse dos discentes em relação ao conteúdo sobre nutrição e metabolismo energético, mostrando a importância de jogos didáticos como um recurso eficaz no processo de ensino aprendizagem de uma forma lúdica e motivadora, promovendo, assim, a alfabetização\\xa0<br />científica. O jogo trata-se de um material acessível aos professores por causa do seu baixo custo, boa aceitação dos alunos e por poder ser adaptado, com a substituição de pistas, à realidade de cada escola.</p>"
+   },
+   "accessStatus":0,
+   "authors":[
+      {
+         "affiliation":{
+            "pt_BR":" Universidade Federal do Rio  de Janeiro"
+         },
+         "country":"BR",
+         "email":"petalah@hotmail.com",
+         "familyName":{
+            "pt_BR":"Thompson Da Poian "
+         },
+         "fullName":"Thompson Da Poian ",
+         "givenName":{
+            "pt_BR":"Andrea"
+         },
+         "id":2,
+         "includeInBrowse":true,
+         "locale":"pt_BR",
+         "orcid":"None",
+         "preferredPublicName":{
+            "pt_BR":"Thompson Da Poian "
+         },
+         "publicationId":5,
+         "seq":0,
+         "userGroupId":14,
+         "userGroupName":{
+            "pt_BR":"Autor"
+         }
+      }
+   ],
+   "authorsString":"Thompson Da Poian  (Autor)",
+   "authorsStringIncludeInBrowse":"Thompson Da Poian  (Autor)",
+   "authorsStringShort":"Thompson Da Poian ",
+   "categoryIds":[
+      1,
+      12
+   ],
+   "citations":[
+      
+   ],
+   "citationsRaw":"None",
+   "copyrightHolder":{
+      "pt_BR":""
+   },
+   "copyrightYear":"None",
+   "coverImage":{
+      "pt_BR":"None"
+   },
+   "coverage":{
+      "pt_BR":""
+   },
+   "dataAvailability":{
+      "pt_BR":""
+   },
+   "datePublished":"None",
+   "disciplines":{
+      "pt_BR":[
+         
+      ]
+   },
+   "doiObject":"None",
+   "fullTitle":{
+      "pt_BR":"SOBREVIVÊNCIA: UM JOGO DIDÁTICO SOBRE EDUCAÇÃO\\xa0NUTRICIONAL/METABOLISMO ENERGÉTICO E SUA APLICAÇÃO PARA\\xa0ALUNOS DO TERCEIRO ANO DE ENSINO MÉDIO"
+   },
+   "galleys":[
+      
+   ],
+   "hideAuthor":"None",
+   "id":5,
+   "issueId":"None",
+   "keywords":{
+      "pt_BR":[
+         "Jogo de tabuleiro",
+         "Ensino de Biologia",
+         "Aprendizagem cooperativa",
+         "Nutrição e metabolismo energético"
+      ]
+   },
+   "languages":{
+      "pt_BR":[
+         
+      ]
+   },
+   "lastModified":"2024-10-07 10:33:31",
+   "licenseUrl":"None",
+   "locale":"pt_BR",
+   "pages":"None",
+   "prefix":{
+      "pt_BR":""
+   },
+   "primaryContactId":"None",
+   "pub-id::publisher-id":"None",
+   "rights":{
+      "pt_BR":""
+   },
+   "sectionId":3,
+   "seq":0,
+   "source":{
+      "pt_BR":""
+   },
+   "status":1,
+   "subjects":{
+      "pt_BR":[
+         
+      ]
+   },
+   "submissionId":5,
+   "subtitle":{
+      "pt_BR":""
+   },
+   "supportingAgencies":{
+      "pt_BR":[
+         
+      ]
+   },
+   "title":{
+      "pt_BR":"SOBREVIVÊNCIA: UM JOGO DIDÁTICO SOBRE EDUCAÇÃO\\xa0NUTRICIONAL/METABOLISMO ENERGÉTICO E SUA APLICAÇÃO PARA\\xa0ALUNOS DO TERCEIRO ANO DE ENSINO MÉDIO"
+   },
+   "type":{
+      "pt_BR":""
+   },
+   "urlPath":"None",
+   "urlPublished":"https://submissaorepositorio-hml.profbio.ufmg.br/revista/article/view/5/version/5",
+   "version":1
+}

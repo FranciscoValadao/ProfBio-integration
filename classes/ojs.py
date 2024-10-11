@@ -1,8 +1,7 @@
 import requests
 from dotenv import load_dotenv
 import os
-import json
-import pandas as pd
+import re
 
 load_dotenv()
 
@@ -11,18 +10,39 @@ class OJS:
         self.OJSresturl = os.getenv('OJS')
         self.username = os.getenv('OJS_user')
         self.password = os.getenv('OJS_pass')
-        self.auth= os.getenv('OJS_key')
+        self.auth = os.getenv('OJS_key')
+        self.session = requests.Session()
+        self.session.headers.update({"Authorization": self.auth})
+        self.csrf = self.get_csrf()
+        self.ssid = self.get_ssid()
 
     def get_submissions(self):
         url = self.OJSresturl + '/revista/api/v1/submissions'
-        headers={"Authorization": self.auth}
-        response = requests.request("GET", url, headers=headers)
+        response = self.session.get(url)
         data = response.json()
         self.submissions = data
         return data
 
+    def get_csrf(self):
+        response = self.session.get('https://submissaorepositorio-hml.profbio.ufmg.br/index/login')
+        texto = response.text
+        resultado = re.search(r'value="([a-zA-Z0-9]+)"', texto)
+        return resultado.group(1) if resultado else None
+
+    def get_ssid(self):
+        payload = {
+            'csrfToken': self.csrf,
+            'source': '/index.php/index/admin',
+            'username': self.username,
+            'password': self.password,
+            'remember': '1'
+        }
+        response = self.session.post('https://submissaorepositorio-hml.profbio.ufmg.br/index/login/signIn', data=payload)
+        ssid = response.headers.get('Set-Cookie', '').split(';')[0]
+        return ssid
+
     def separate_publications_by_status(self):
-        status_dict = {'QUEUED': [],'SCHEDULED': [],'PUBLISHED': [],'DECLINED': []}
+        status_dict = {'QUEUED': [], 'SCHEDULED': [], 'PUBLISHED': [], 'DECLINED': []}
         for item in self.submissions.get('items', []):
             for pub in item.get('publications', []):
                 match pub.get('status', 0):
@@ -38,31 +58,39 @@ class OJS:
                         pass
         return status_dict
 
-    def get_submission_files(self,submissionId):
-        url = self.OJSresturl + f'/revista/api/v1/submissions/{submissionId}/files'
-        headers={"Authorization": self.auth}
-        response = requests.request("GET", url, headers=headers)
+    def get_submission_files(self, submission_id):
+        url = self.OJSresturl + f'/revista/api/v1/submissions/{submission_id}/files'
+        response = self.session.get(url)
+        return response.json()
 
     def get_submission_file_url(self, file_id, submission_id):
         url = self.OJSresturl + f'/revista/api/v1/submissions/{submission_id}/files/{file_id}?stageId=1'
-        headers={"Authorization": self.auth}
-        response = requests.request("GET", url, headers=headers)
+        response = self.session.get(url)
         data = response.json()
-        self.ssid = response.headers['Set-Cookie'].split(';')[0]
         return data.get('url', None)
 
     def download_file(self, url):
-        headers={'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36 Edg/129.0.0.0',
-                 "Cookie": 'OJSSID=3a18ba6a217a06809d5f9c441b5c6e6c'}
-        response =  requests.request("GET", url, headers=headers)
-        pdf_file_content = response.content
+        response = self.session.post(url)
+        if response.status_code == 200:
+            with open('downloaded_file.pdf', 'wb') as f:
+                f.write(response.content)
+            print('File downloaded successfully.')
         return response.content
 
-if __name__ == '__main__':
-    OJS = OJS()
-    #data = OJS.get_submissions()
-    #status = OJS.separate_publications_by_status()
-    #file = OJS.get_submission_files(5)
-    download_url = OJS.get_submission_file_url(4,5)
-    pdf = OJS.download_file(download_url)
+    def get_publication(self, publication_id, submission_id):
+        url = self.OJSresturl + f'/revista/api/v1/submissions/{submission_id}/publications/{publication_id}'
+        response = self.session.get(url)
+        data = response.json()
+        return data
 
+    def get_metadata_publication(self, publication):
+        return publication['keywords']
+
+
+if __name__ == '__main__':
+    ojs = OJS()
+    publication = ojs.get_publication(5,5)
+    metadata = ojs.get_metadata(publication)
+    download_url = ojs.get_submission_file_url(4, 5)
+    if download_url:
+        pdf = ojs.download_file(download_url)
