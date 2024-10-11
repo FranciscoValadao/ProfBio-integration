@@ -16,13 +16,6 @@ class OJS:
         self.csrf = self.get_csrf()
         self.ssid = self.get_ssid()
 
-    def get_submissions(self):
-        url = self.OJSresturl + '/revista/api/v1/submissions'
-        response = self.session.get(url)
-        data = response.json()
-        self.submissions = data
-        return data
-
     def get_csrf(self):
         response = self.session.get('https://submissaorepositorio-hml.profbio.ufmg.br/index/login')
         texto = response.text
@@ -41,7 +34,14 @@ class OJS:
         ssid = response.headers.get('Set-Cookie', '').split(';')[0]
         return ssid
 
-    def separate_publications_by_status(self):
+    def get_submissions(self):
+        url = self.OJSresturl + '/revista/api/v1/submissions'
+        response = self.session.get(url)
+        data = response.json()
+        self.submissions = data
+        return data
+
+    def separate_submissions_by_status(self):
         status_dict = {'QUEUED': [], 'SCHEDULED': [], 'PUBLISHED': [], 'DECLINED': []}
         for item in self.submissions.get('items', []):
             for pub in item.get('publications', []):
@@ -83,14 +83,6 @@ class OJS:
         data = response.json()
         return data
 
-    def get_metadata_publication(self, publication):
-        return publication['keywords']
-
 
 if __name__ == '__main__':
     ojs = OJS()
-    publication = ojs.get_publication(5,5)
-    metadata = ojs.get_metadata(publication)
-    download_url = ojs.get_submission_file_url(4, 5)
-    if download_url:
-        pdf = ojs.download_file(download_url)
