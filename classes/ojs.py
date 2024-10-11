@@ -58,10 +58,11 @@ class OJS:
                         pass
         return status_dict
 
-    def get_submission_files(self, submission_id):
+    def get_submission_file_id(self, submission_id):
         url = self.OJSresturl + f'/revista/api/v1/submissions/{submission_id}/files'
         response = self.session.get(url)
-        return response.json()
+        file_id = response.json().get('items', [])[0].get('fileId', None)
+        return file_id
 
     def get_submission_file_url(self, file_id, submission_id):
         url = self.OJSresturl + f'/revista/api/v1/submissions/{submission_id}/files/{file_id}?stageId=1'
