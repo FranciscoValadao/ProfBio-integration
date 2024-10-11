@@ -1,4 +1,5 @@
 import os
+import re
 
 def collect_authors(authors: list):
     authors_and_contributors = {'creator': '', 'contributor': ''}
@@ -59,3 +60,12 @@ def collect_publication_info(publication_data: dict):
 
 
     return dublincore
+
+def format_filename(text: str, lowercase: bool = True) -> str:
+    text = re.sub(r'[<>:"/\\|?*]', '_', text)
+    text = re.sub(r'\s+', '_', text.strip())
+    text = re.sub(r'[^\x00-\x7F]', '', text)
+    if lowercase:
+        text = text.lower()
+
+    return text[:200]

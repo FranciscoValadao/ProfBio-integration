@@ -1,10 +1,14 @@
 import requests
 from dotenv import load_dotenv
 import os
+import sys
 import re
 from bs4 import BeautifulSoup
-
 from loguru import logger
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
+
+TEMP_FILES = os.path.join(sys.path[-1],'temp_files')
 
 logger.add('logs.txt',
            level='SUCCESS',
@@ -25,8 +29,10 @@ class OJS:
         self.session.headers.update({"Authorization": self.auth})
         self.csrf = self.get_csrf()
         self.ssid = self.get_ssid()
-        logger.debug("OJS class initialized successfully.")
-        logger.success('teste')
+        self.submissions = self.get_submissions()
+        self.categories = self.get_categories_ids()
+        logger.success("OJS class iniciated.")
+
 
     def get_csrf(self):
         response = self.session.get('https://submissaorepositorio-hml.profbio.ufmg.br/index/login')
@@ -49,10 +55,8 @@ class OJS:
     def get_submissions(self):
         logger.debug("Fetching submissions.")
         url = self.OJSresturl + '/submissions'
-
         response = self.session.get(url)
         data = response.json()
-        self.submissions = data
         return data
 
     def separate_submissions_by_status(self):
@@ -84,10 +88,10 @@ class OJS:
         data = response.json()
         return data.get('url', None)
 
-    def download_file(self, url):
+    def download_file(self, url, title):
         response = self.session.post(url)
         if response.status_code == 200:
-            with open('downloaded_file.pdf', 'wb') as f:
+            with open(os.path.join(TEMP_FILES,f'{title}.pdf'), 'wb') as f:
                 f.write(response.content)
             print('File downloaded successfully.')
         return response.content
@@ -110,14 +114,12 @@ class OJS:
                 id = int(opt.get('value'))
             except:
                 continue
-            category = opt.text
+            category = opt.text.split(' - ')[1]
             categories_ids[id] = category
-        self.category = categories_ids
-        ...
+        return categories_ids
 
 if __name__ == '__main__':
-    OJS = OJS()
-    OJS.get_categories_ids()
-    submissions = OJS.get_submissions()
-    relevant_info = OJS.get_relevant_infos_from_submission(submissions)
+    ojs = OJS()
+    submission_status_dict = ojs.separate_submissions_by_status()
+
 

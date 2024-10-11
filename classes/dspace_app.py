@@ -1,8 +1,13 @@
 import requests
 from dotenv import load_dotenv
 import os
+import sys
 import json
 from loguru import logger
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
+
+TEMP_FILES = os.path.join(sys.path[-1],'temp_files')
 
 logger.add('logs.txt',
            level='SUCCESS',
@@ -132,11 +137,11 @@ class Dspace:
             logger.error(f'Failed to grant license. Status: {response.status_code}')
             return {"error": f"Failed to grant license. Status: {response.status_code}", "details": response.text}
 
-    def create_workspace_items(self, id):
+    def create_workspace_items(self, id, title):
         url = self.dspaceresturl + f'api/submission/workspaceitems?owningCollection={id}'
         try:
-            with open(r'C:/Users/JoãoDias/Documents/ps/ProfBio-integration/dspace_test_file.pdf', 'rb') as f:
-                files = {'file': ('dspace_test_file.pdf', f, 'application/pdf')}
+            with open(os.path.join(TEMP_FILES, f'{title}.pdf'), 'rb') as f:
+                files = {'file': (f'{title}.pdf', f, 'application/pdf')}
                 payload = {"op": "add", "path": "/sections/license", "value": True}
                 response = requests.post(url, headers=self.headers, data=payload, files=files)
             if response.status_code == 200:
@@ -148,6 +153,13 @@ class Dspace:
         except Exception as e:
             logger.error(f'Error while creating workspace item for collection {id}. {e}')
             return None
+
+    def get_collections_names(self):
+        collections = self.get_collections()
+        name_id = {}
+        for col in collections:
+            name_id[col['name']] = col['id']
+        return name_id
 
 if __name__ == '__main__':
     dspace = Dspace()
