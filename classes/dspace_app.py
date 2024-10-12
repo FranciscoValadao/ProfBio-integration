@@ -33,7 +33,7 @@ class Dspace:
         return auth_response.headers['Authorization'].split(' ')[1]
 
     def auth(self):
-        url = self.dspaceresturl + 'api/authn/login'
+        url = self.dspaceresturl + 'authn/login'
         payload = f'user={self.username}&password={self.password}'
         headers = {'X-XSRF-TOKEN': self.csrf,
                    'Cookie':self.csrf_cookies}
@@ -52,7 +52,7 @@ class Dspace:
             return None
 
     def get_csrf(self):
-        url = self.dspaceresturl + 'api/security/csrf'
+        url = self.dspaceresturl + 'security/csrf'
         response = requests.get(url, headers={}, data={})
         xsrf = None
         csrf_cookies = None
@@ -68,7 +68,7 @@ class Dspace:
         return xsrf, csrf_cookies
 
     def get_collections(self):
-        url = self.dspaceresturl + 'api/core/collections'
+        url = self.dspaceresturl + 'core/collections'
         response = requests.get(url, headers=self.headers, data={})
         if response.status_code == 200:
             r_json = response.json()
@@ -88,9 +88,9 @@ class Dspace:
 
     def get_workspace_item(self, id=None):
         if id:
-            url = self.dspaceresturl + f'api/submission/workspaceitems/{id}'
+            url = self.dspaceresturl + f'submission/workspaceitems/{id}'
         else:
-            url = self.dspaceresturl + f'api/submission/workspaceitems'
+            url = self.dspaceresturl + f'submission/workspaceitems'
 
         response = requests.get(url, headers=self.headers)
         if response.status_code == 200:
@@ -101,7 +101,7 @@ class Dspace:
             return None
 
     def get_external_sources(self):
-        url = self.dspaceresturl + 'api/integration/externalsources'
+        url = self.dspaceresturl + 'integration/externalsources'
         response = requests.get(url, headers=self.headers)
         if response.status_code == 200:
             logger.debug('External sources collected.')
@@ -111,7 +111,7 @@ class Dspace:
             return None
 
     def get_status(self):
-        url = self.dspaceresturl + 'api/authn/status'
+        url = self.dspaceresturl + 'authn/status'
         response = requests.get(url, headers=self.headers)
         if response.status_code == 200:
             auth_status = response.json()
@@ -125,7 +125,7 @@ class Dspace:
             return None
 
     def get_license(self):
-        url = self.dspaceresturl + f"api/submission/workspaceitems/"
+        url = self.dspaceresturl + f"submission/workspaceitems/"
         headers = self.headers
         headers['Content-Type'] = 'application/json'
         payload = [{"op": "add", "path": "/sections/license/granted", "value": True}]
@@ -138,7 +138,7 @@ class Dspace:
             return {"error": f"Failed to grant license. Status: {response.status_code}", "details": response.text}
 
     def create_workspace_items(self, id, title):
-        url = self.dspaceresturl + f'api/submission/workspaceitems?owningCollection={id}'
+        url = self.dspaceresturl + f'submission/workspaceitems?owningCollection={id}'
         try:
             with open(os.path.join(TEMP_FILES, f'{title}.pdf'), 'rb') as f:
                 files = {'file': (f'{title}.pdf', f, 'application/pdf')}
