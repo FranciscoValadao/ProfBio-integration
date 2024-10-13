@@ -4,12 +4,12 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.
 
 from classes.ojs import OJS
 from classes.dspace_app import Dspace
-from utils.tools import collect_publication_info
+from utils.tools import collect_publication_info, format_filename, format_metadata, get_file_mimetype
+from utils.constants import TEMP_FILES
 
 def ojs_flow():
     publication_dict = dict()
     ojs = OJS()
-    ojs.get_submissions()
     submission_status_dict = ojs.separate_submissions_by_status()
     for status, submissions in submission_status_dict.items():
         for sub in submissions:
@@ -17,12 +17,22 @@ def ojs_flow():
             submission_id = sub.get('submissionId')
             publication = ojs.get_publication(publication_id, submission_id)
             metadata = collect_publication_info(publication)
+            filename = format_filename(metadata['title'])
+            categories = sub['categoryIds']
+            for cat in categories:
+                cat_name = ojs.categories[cat]
+                if 'categoryNames' not in sub:
+                    sub['categoryNames'] = [cat_name]
+                else:
+                    sub['categoryNames'].append(cat_name)
+
             sub['metadata'] = metadata
             match status:
                 case 'QUEUED':
                     file_id = ojs.get_submission_file_id(submission_id)
                     url_download = ojs.get_submission_file_url(file_id, submission_id)
-                    file = ojs.download_file(url_download)
+                    ojs.download_file(url_download, filename)
+                    dspace_flow(filename, sub)
                     pass
                 case 'SCHEDULED':
                     #TODO: Create a function to add this to the report about scheduled publications
@@ -35,6 +45,18 @@ def ojs_flow():
                     pass
                 case _:
                     pass
+
+def dspace_flow(filename, submission):
+    dspace = Dspace()
+    dc_metadata = format_metadata(submission['metadata'])
+    category_uuid = dspace.get_category_uuid(submission['categoryNames'])
+    item_id = dspace.create_core_item(category_uuid, dc_metadata)
+    bundle_uuid = dspace.create_bundle(item_id, 'ORIGINAL')
+    filepath = os.path.join(TEMP_FILES, filename)
+    mimetype = get_file_mimetype(filepath)
+    file_metadata = dc_metadata
+    success = dspace.upload_file_to_item(bundle_uuid, filename, filepath, mimetype, file_metadata)
+    pass
 
 if __name__ == '__main__':
     ojs_flow()

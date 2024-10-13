@@ -1,8 +1,14 @@
 import requests
 from dotenv import load_dotenv
 import os
+import sys
 import json
 from loguru import logger
+import dspace_rest_client
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
+
+from utils.constants import TEMP_FILES
 
 logger.add('logs.txt',
            level='SUCCESS',
@@ -23,12 +29,13 @@ class Dspace:
                    'Authorization': self.bearer,
                    'Cookie':self.csrf_cookies}
         logger.debug('Dspace class initiated.')
+        self.USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'
 
     def get_bearer(self, auth_response):
         return auth_response.headers['Authorization'].split(' ')[1]
 
     def auth(self):
-        url = self.dspaceresturl + 'api/authn/login'
+        url = self.dspaceresturl + 'authn/login'
         payload = f'user={self.username}&password={self.password}'
         headers = {'X-XSRF-TOKEN': self.csrf,
                    'Cookie':self.csrf_cookies}
@@ -47,7 +54,7 @@ class Dspace:
             return None
 
     def get_csrf(self):
-        url = self.dspaceresturl + 'api/security/csrf'
+        url = self.dspaceresturl + 'security/csrf'
         response = requests.get(url, headers={}, data={})
         xsrf = None
         csrf_cookies = None
@@ -63,7 +70,7 @@ class Dspace:
         return xsrf, csrf_cookies
 
     def get_collections(self):
-        url = self.dspaceresturl + 'api/core/collections'
+        url = self.dspaceresturl + 'core/collections'
         response = requests.get(url, headers=self.headers, data={})
         if response.status_code == 200:
             r_json = response.json()
@@ -83,9 +90,9 @@ class Dspace:
 
     def get_workspace_item(self, id=None):
         if id:
-            url = self.dspaceresturl + f'api/submission/workspaceitems/{id}'
+            url = self.dspaceresturl + f'submission/workspaceitems/{id}'
         else:
-            url = self.dspaceresturl + f'api/submission/workspaceitems'
+            url = self.dspaceresturl + f'submission/workspaceitems'
 
         response = requests.get(url, headers=self.headers)
         if response.status_code == 200:
@@ -96,7 +103,7 @@ class Dspace:
             return None
 
     def get_external_sources(self):
-        url = self.dspaceresturl + 'api/integration/externalsources'
+        url = self.dspaceresturl + 'integration/externalsources'
         response = requests.get(url, headers=self.headers)
         if response.status_code == 200:
             logger.debug('External sources collected.')
@@ -106,7 +113,7 @@ class Dspace:
             return None
 
     def get_status(self):
-        url = self.dspaceresturl + 'api/authn/status'
+        url = self.dspaceresturl + 'authn/status'
         response = requests.get(url, headers=self.headers)
         if response.status_code == 200:
             auth_status = response.json()
@@ -120,7 +127,7 @@ class Dspace:
             return None
 
     def get_license(self):
-        url = self.dspaceresturl + f"api/submission/workspaceitems/"
+        url = self.dspaceresturl + f"submission/workspaceitems/"
         headers = self.headers
         headers['Content-Type'] = 'application/json'
         payload = [{"op": "add", "path": "/sections/license/granted", "value": True}]
@@ -132,12 +139,15 @@ class Dspace:
             logger.error(f'Failed to grant license. Status: {response.status_code}')
             return {"error": f"Failed to grant license. Status: {response.status_code}", "details": response.text}
 
-    def create_workspace_items(self, id):
-        url = self.dspaceresturl + f'api/submission/workspaceitems?owningCollection={id}'
+    def create_workspace_items(self, id, title):
+        url = self.dspaceresturl + f'submission/workspaceitems?owningCollection={id}'
         try:
-            with open(r'C:/Users/JoãoDias/Documents/ps/ProfBio-integration/dspace_test_file.pdf', 'rb') as f:
-                files = {'file': ('dspace_test_file.pdf', f, 'application/pdf')}
-                payload = {"op": "add", "path": "/sections/license", "value": True}
+            with open(os.path.join(TEMP_FILES, f'{title}.pdf'), 'rb') as f:
+                files = {'file': (f'{title}.pdf', f, 'application/pdf')}
+                payload = {"op": "add", 
+                           "path": "/sections/license",
+                           "value": True,
+                           }
                 response = requests.post(url, headers=self.headers, data=payload, files=files)
             if response.status_code == 200:
                 logger.debug(f'Workspace item created for collection {id}.')
@@ -149,12 +159,92 @@ class Dspace:
             logger.error(f'Error while creating workspace item for collection {id}. {e}')
             return None
 
+    def get_collections_names(self):
+        collections = self.get_collections()
+        name_id = {}
+        for col in collections:
+            name_id[col['name']] = col['id']
+        return name_id
+
+    def create_core_item(self, owning_collection, data:dict={}):
+        url = self.dspaceresturl + f'core/items' +f'?owningCollection={owning_collection}'
+        headers = self.headers
+        headers['Content-Type'] = 'application/json'
+        headers['Accept'] = 'application/json'
+
+        payload = {
+            "name": "Teste de submissao de arquivo",
+            "metadata": data,
+            "inArchive": True,
+            "discoverable": True,
+            "withdrawn": False,
+            "type": "item"
+            }
+        response = requests.post(url, headers=self.headers, data=json.dumps(payload))
+        response.json()
+        return (response.json()).get('uuid')
+
+    def create_bundle(self, item_uuid, name='ORIGINAL'):
+
+        url_bundle =  self.dspaceresturl + f'core/items/{item_uuid}/bundles'
+        headers = self.headers
+        payload = {
+            "name": name,
+            "metadata": {}
+        }
+        response = requests.post(url_bundle, headers=self.headers, data=json.dumps(payload))
+        return (response.json()).get('uuid')
+
+    def upload_file_to_item(self, bundle_uuid, filename, filepath, mimetype='application/pdf', file_metadata={}):
+        file_metadata = { "dc.description": [ { "value": "example file", "language": None, "authority": None, "confidence": -1, "place": 0 } ],
+                          "dc.format": [ { "value": "application/pdf", "language": None, "authority": None, "confidence": -1, "place": 0 } ]}
+
+        url = f'{self.dspaceresturl}core/bundles/{bundle_uuid}/bitstreams'
+
+        file = ('pdf_file',open(filepath,'rb'), mimetype)
+        headers = self.headers
+        headers.pop('Accept')
+        headers.pop('Content-Type')
+        headers.update({'Content-Encoding': 'gzip', 'User-Agent': self.USER_AGENT})
+        files = {'file': file}
+        properties = {'name': filename, 'metadata': file_metadata, 'bundleName': 'ORIGINAL'}
+
+        payload = {'properties': json.dumps(properties) + ';type=application/json'}
+        response = requests.post(url, headers=self.headers, files=files, data=payload)
+        response.json()
+
 if __name__ == '__main__':
     dspace = Dspace()
-    status = dspace.get_status()
-    collections = dspace.get_collections()
-    collection_id = collections[0]['uuid']
-    #license = dspace.get_license()
-    witem = dspace.create_workspace_items(collection_id)
+    metadata= {
+                "dc.contributor.author": [
+                {
+                    "value": "Joao Dias",
+                    "language": "en",
+                    "authority": None,
+                    "confidence": -1
+                }
+                ],
+                "dc.title": [
+                {
+                    "value": "Implementando a integração entre o OJS e o Dspace",
+                    "language": "en",
+                    "authority": None,
+                    "confidence": -1
+                }
+                ],
+                "dc.type": [
+                {
+                    "value": "Journal Article",
+                    "language": "en",
+                    "authority": None,
+                    "confidence": -1
+                }
+                ]
+            }
     #TODO Create insert functions
+    item_id = dspace.create_core_item('9683e393-4c0f-4a2f-b8ca-c06df6e42dde', metadata)
+    bundle_uuid = dspace.create_bundle(item_id, 'ORIGINAL')
+    success = dspace.upload_file_to_item(bundle_uuid)
+
+
 

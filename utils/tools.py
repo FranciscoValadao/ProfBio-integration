@@ -1,4 +1,5 @@
 import os
+import re
 
 def collect_authors(authors: list):
     authors_and_contributors = {'creator': '', 'contributor': ''}
@@ -59,3 +60,137 @@ def collect_publication_info(publication_data: dict):
 
 
     return dublincore
+
+def build_metadata(data: dict):
+    metadata = {
+                "dc.title": [
+                {
+                    "value": data.get('title'),
+                    "language": "en",
+                    "authority": None,
+                    "confidence": -1
+                }
+                ],
+                "dc.subject": [
+                {
+                    "value": data.get('subject'),
+                    "language": "en",
+                    "authority": None,
+                    "confidence": -1
+                }
+                ],
+                "dc.description.abstract": [
+                {
+                    "value": data.get('description'),
+                    "language": "en",
+                    "authority": None,
+                    "confidence": -1
+                }
+                ],
+                "dc.creator": [
+                {
+                    "value": data.get('creator'),
+                    "language": "en",
+                    "authority": None,
+                    "confidence": -1
+                }
+                ],
+                "dc.publisher": [
+                {
+                    "value": data.get('publisher'),
+                    "language": "en",
+                    "authority": None,
+                    "confidence": -1
+                }
+                ],
+                "dc.contributor.author": [
+                {
+                    "value": data.get('contributor'),
+                    "language": "pt",
+                    "authority": None,
+                    "confidence": -1
+                }
+                ],
+                "dc.type": [
+                {
+                    "value": data.get('type'),
+                    "language": "en",
+                    "authority": None,
+                    "confidence": -1
+                }
+                ],
+                "dc.date.issued": [
+                {
+                    "value": data.get('date'),
+                    "language": "en",
+                    "authority": None,
+                    "confidence": -1
+                }
+                ],
+                "dc.identifier": [
+                {
+                    "value": data.get('identifier'),
+                    "language": "en",
+                    "authority": None,
+                    "confidence": -1
+                }
+                ],
+                "dc.source": [
+                {
+                    "value": data.get('source'),
+                    "language": "en",
+                    "authority": None,
+                    "confidence": -1
+                }
+                ],
+                "dc.language": [
+                {
+                    "value": data.get('language'),
+                    "language": "en",
+                    "authority": None,
+                    "confidence": -1
+                }
+                ],
+                "dc.relation": [
+                {
+                    "value": data.get('relation'),
+                    "language": "en",
+                    "authority": None,
+                    "confidence": -1
+                }
+                ],
+                "dc.coverage": [
+                {
+                    "value": data.get('coverage'),
+                    "language": "en",
+                    "authority": None,
+                    "confidence": -1
+                }
+                ],
+                "dc.rights": [
+                {
+                    "value": data.get('rights'),
+                    "language": "en",
+                    "authority": None,
+                    "confidence": -1
+                }
+                ],
+                "dc.format": [
+                {
+                    "value": data.get('format'),
+                    "language": "en",
+                    "authority": None,
+                    "confidence": -1
+                }
+                ]
+            }
+    return metadata
+
+def format_filename(text: str, lowercase: bool = True) -> str:
+    text = re.sub(r'[<>:"/\\|?*]', '_', text)
+    text = re.sub(r'\s+', '_', text.strip())
+    text = re.sub(r'[^\x00-\x7F]', '', text)
+    if lowercase:
+        text = text.lower()
+
+    return text[:200]
