@@ -11,7 +11,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.
 from utils.constants import TEMP_FILES
 
 logger.add('logs.txt',
-           level='SUCCESS',
+           level='WARNING',
            mode='a',
            rotation='5 MB'
            )
@@ -20,6 +20,7 @@ load_dotenv()
 
 class Dspace:
     def __init__(self):
+        logger.debug('Dspace initiation')
         self.dspaceresturl = os.getenv('DSPACE')
         self.username = os.getenv('DSPACE_user')
         self.password = os.getenv('DSPACE_pass')
@@ -28,7 +29,7 @@ class Dspace:
         self.headers = {'X-XSRF-TOKEN': self.csrf,
                    'Authorization': self.bearer,
                    'Cookie':self.csrf_cookies}
-        logger.debug('Dspace class initiated.')
+        logger.success('Dspace class initiated.')
         self.USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'
 
     def get_bearer(self, auth_response):
@@ -44,7 +45,7 @@ class Dspace:
         if response.status_code == 200:
             try:
                 bearer = self.get_bearer(response)
-                logger.debug('Auth token collected.')
+                logger.success('Auth token collected.')
             except Exception as e:
                 bearer = None
                 logger.error(f'Invalid Auth token. {e}')
@@ -62,7 +63,7 @@ class Dspace:
             try:
                 xsrf = response.headers['DSPACE-XSRF-TOKEN']
                 csrf_cookies = response.headers['Set-Cookie'].split(';')[0]
-                logger.debug('CSRF and Cookie collected.')
+                logger.success('CSRF and Cookie collected.')
             except Exception as e:
                 logger.error(f'Failed to collect CSRF. {e}')
         else:
@@ -81,7 +82,7 @@ class Dspace:
                 if response.status_code == 200:
                     r_json = response.json()
                     collections.extend(r_json['_embedded']['collections'])
-                    logger.debug('Collection pages collected.')
+                    logger.success('Collection pages collected.')
                 else:
                     logger.error(f'Failed request collections pages. Status:{response.status_code}')
         else:
@@ -96,7 +97,7 @@ class Dspace:
 
         response = requests.get(url, headers=self.headers)
         if response.status_code == 200:
-            logger.debug(f'Workspace item {id if id else "all"} collected.')
+            logger.success(f'Workspace item {id if id else "all"} collected.')
             return response.json()
         else:
             logger.error(f'Failed to get workspace item {id if id else "all"}. Status code: {response.status_code}')
@@ -106,7 +107,7 @@ class Dspace:
         url = self.dspaceresturl + 'integration/externalsources'
         response = requests.get(url, headers=self.headers)
         if response.status_code == 200:
-            logger.debug('External sources collected.')
+            logger.success('External sources collected.')
             return response.json()
         else:
             logger.error(f'Failed to collect external sources. Status code: {response.status_code}')
@@ -120,7 +121,7 @@ class Dspace:
             if not auth_status.get('authenticated'):
                 logger.error('Authentication failed.')
                 return None
-            logger.debug('Auth status retrieved.')
+            logger.success('Auth status retrieved.')
             return response
         else:
             logger.error(f'Failed to get auth status. Status:{response.status_code}')
@@ -133,7 +134,7 @@ class Dspace:
         payload = [{"op": "add", "path": "/sections/license/granted", "value": True}]
         response = requests.patch(url, headers=headers, data=json.dumps(payload))
         if response.status_code == 200:
-            logger.debug('License granted.')
+            logger.success('License granted.')
             return response.json()
         else:
             logger.error(f'Failed to grant license. Status: {response.status_code}')
@@ -144,7 +145,7 @@ class Dspace:
         try:
             with open(os.path.join(TEMP_FILES, f'{title}.pdf'), 'rb') as f:
                 files = {'file': (f'{title}.pdf', f, 'application/pdf')}
-                payload = {"op": "add", 
+                payload = {"op": "add",
                            "path": "/sections/license",
                            "value": True,
                            }
@@ -166,8 +167,8 @@ class Dspace:
             name_id[col['name']] = col['id']
         return name_id
 
-    def create_core_item(self, owning_collection, data:dict={}):
-        url = self.dspaceresturl + f'core/items' +f'?owningCollection={owning_collection}'
+    def create_core_item(self, owning_collection, data: dict = {}):
+        url = self.dspaceresturl + f'core/items' + f'?owningCollection={owning_collection}'
         headers = self.headers
         headers['Content-Type'] = 'application/json'
         headers['Accept'] = 'application/json'
@@ -179,29 +180,58 @@ class Dspace:
             "discoverable": True,
             "withdrawn": False,
             "type": "item"
-            }
-        response = requests.post(url, headers=self.headers, data=json.dumps(payload))
-        response.json()
-        return (response.json()).get('uuid')
+        }
+        try:
+            response = requests.post(url, headers=headers, data=json.dumps(payload))
+            response_json = response.json()
+            item_uuid = response_json.get('uuid')
+            logger.success(f'Core item created with UUID: {item_uuid}.')
+            return item_uuid
+        except Exception as e:
+            logger.error(f'Failed to create core item. Error: {e}')
+            return None
 
     def create_bundle(self, item_uuid, name='ORIGINAL'):
-
-        url_bundle =  self.dspaceresturl + f'core/items/{item_uuid}/bundles'
+        url_bundle = self.dspaceresturl + f'core/items/{item_uuid}/bundles'
         headers = self.headers
         payload = {
             "name": name,
             "metadata": {}
         }
-        response = requests.post(url_bundle, headers=self.headers, data=json.dumps(payload))
-        return (response.json()).get('uuid')
+        try:
+            response = requests.post(url_bundle, headers=headers, data=json.dumps(payload))
+            bundle_uuid = response.json().get('uuid')
+            logger.success(f'Bundle created with UUID: {bundle_uuid}.')
+            return bundle_uuid
+        except Exception as e:
+            logger.error(f'Failed to create bundle for item {item_uuid}. Error: {e}')
+            return None
 
     def upload_file_to_item(self, bundle_uuid, filename, filepath, mimetype='application/pdf', file_metadata={}):
-        file_metadata = { "dc.description": [ { "value": "example file", "language": None, "authority": None, "confidence": -1, "place": 0 } ],
-                          "dc.format": [ { "value": "application/pdf", "language": None, "authority": None, "confidence": -1, "place": 0 } ]}
+        file_metadata = {
+            "dc.description": [
+                {
+                    "value": "example file",
+                    "language": None,
+                    "authority": None,
+                    "confidence": -1,
+                    "place": 0
+                }
+            ],
+            "dc.format": [
+                {
+                    "value": mimetype,
+                    "language": None,
+                    "authority": None,
+                    "confidence": -1,
+                    "place": 0
+                }
+            ]
+        }
 
         url = f'{self.dspaceresturl}core/bundles/{bundle_uuid}/bitstreams'
 
-        file = ('pdf_file',open(filepath,'rb'), mimetype)
+        file = ('pdf_file', open(filepath, 'rb'), mimetype)
         headers = self.headers
         headers.pop('Accept')
         headers.pop('Content-Type')
@@ -210,8 +240,14 @@ class Dspace:
         properties = {'name': filename, 'metadata': file_metadata, 'bundleName': 'ORIGINAL'}
 
         payload = {'properties': json.dumps(properties) + ';type=application/json'}
-        response = requests.post(url, headers=self.headers, files=files, data=payload)
-        response.json()
+        try:
+            response = requests.post(url, headers=headers, files=files, data=payload)
+            response_json = response.json()
+            logger.success(f'File {filename} uploaded to bundle {bundle_uuid}. Response: {response_json}')
+            return response_json
+        except Exception as e:
+            logger.error(f'Failed to upload file {filename} to bundle {bundle_uuid}. Error: {e}')
+            return None
 
 if __name__ == '__main__':
     dspace = Dspace()
