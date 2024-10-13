@@ -8,7 +8,7 @@ import dspace_rest_client
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
 
-TEMP_FILES = os.path.join(sys.path[-1],'temp_files')
+from utils.constants import TEMP_FILES
 
 logger.add('logs.txt',
            level='SUCCESS',
@@ -195,19 +195,19 @@ class Dspace:
         response = requests.post(url_bundle, headers=self.headers, data=json.dumps(payload))
         return (response.json()).get('uuid')
 
-    def upload_file_to_item(self, bundle_uuid):
-        metadata = { "dc.description": [ { "value": "example file", "language": None, "authority": None, "confidence": -1, "place": 0 } ],
-                    "dc.format": [ { "value": "application/pdf", "language": None, "authority": None, "confidence": -1, "place": 0 } ]}
+    def upload_file_to_item(self, bundle_uuid, filename, filepath, mimetype='application/pdf', file_metadata={}):
+        file_metadata = { "dc.description": [ { "value": "example file", "language": None, "authority": None, "confidence": -1, "place": 0 } ],
+                          "dc.format": [ { "value": "application/pdf", "language": None, "authority": None, "confidence": -1, "place": 0 } ]}
 
         url = f'{self.dspaceresturl}core/bundles/{bundle_uuid}/bitstreams'
 
-        file = ('pdf_file',open(r'C:\Users\faria\OneDrive\Documentos\ProfBio integration\ProfBio-integration\temp_files\pdf_file.pdf','rb'),'application/pdf')
+        file = ('pdf_file',open(filepath,'rb'), mimetype)
         headers = self.headers
         headers.pop('Accept')
         headers.pop('Content-Type')
         headers.update({'Content-Encoding': 'gzip', 'User-Agent': self.USER_AGENT})
         files = {'file': file}
-        properties = {'name': 'pdf_file.pdf', 'metadata': metadata, 'bundleName': 'ORIGINAL'}
+        properties = {'name': filename, 'metadata': file_metadata, 'bundleName': 'ORIGINAL'}
 
         payload = {'properties': json.dumps(properties) + ';type=application/json'}
         response = requests.post(url, headers=self.headers, files=files, data=payload)
@@ -215,11 +215,6 @@ class Dspace:
 
 if __name__ == '__main__':
     dspace = Dspace()
-    # status = dspace.get_status()
-    # collections = dspace.get_collections()
-    # collection_id = collections[0]['uuid']
-    # license = dspace.get_license()
-    # witem = dspace.create_workspace_items(collection_id)
     metadata= {
                 "dc.contributor.author": [
                 {
