@@ -56,7 +56,7 @@ def collect_publication_info(publication_data: dict):
     dublincore['dc.source'] = publication_data.get('source', {})
     dublincore['dc.language'] = publication_data.get('languages', {})
     dublincore['dc.relation'] = publication_data.get('source', {})
-    # dublincore['dc.coverage'] = publication_data.get('categoryIds', [])
+    dublincore['dc.coverage.spatial'] = publication_data.get('categoryIds', [])
     dublincore['dc.rights'] = publication_data.get('copyrightHolder', {})
 
     return dublincore
@@ -83,19 +83,23 @@ def build_metadata(data: dict):
             for subkey, subitem in item.items():
                 if isinstance(subitem, list):
                     mtd_list = []
+                    place = -1
                     for subsubitem in subitem:
-                        single_mtd = create_single_metadata(subsubitem, language=subkey, place=-1)
+                        single_mtd = create_single_metadata(subsubitem, language=subkey, place=place)
                         mtd_list.append(single_mtd)
+                        place+=1
                     metadata.update({key:mtd_list})
                 else:
-                    single_mtd = create_single_metadata(subitem, language=subkey, place=-1)
+                    single_mtd = create_single_metadata(subitem, language=subkey, place=0)
                     metadata.update({key:[single_mtd]})
         else:
             if isinstance(item, list):
                 mtd_list = []
+                place = -1
                 for subitem in item:
-                    single_mtd = create_single_metadata(subitem, place=-1)
+                    single_mtd = create_single_metadata(subitem, place=place)
                     mtd_list.append(single_mtd)
+                    place+=1
                 metadata.update({key:mtd_list})
             else:
                 single_mtd = create_single_metadata(item, place=0)
