@@ -196,18 +196,20 @@ class Dspace:
         return (response.json()).get('uuid')
 
     def upload_file_to_item(self, bundle_uuid):
-        metadata = {}
+        metadata = { "dc.description": [ { "value": "example file", "language": None, "authority": None, "confidence": -1, "place": 0 } ],
+                    "dc.format": [ { "value": "application/pdf", "language": None, "authority": None, "confidence": -1, "place": 0 } ]}
 
         url = f'{self.dspaceresturl}core/bundles/{bundle_uuid}/bitstreams'
 
-        file = ('NF_07102024.pdf',open(os.path.join(TEMP_FILES,'NF_07102024.pdf'),'rb'),'application/pdf')
+        file = ('pdf_file',open(r'C:\Users\faria\OneDrive\Documentos\ProfBio integration\ProfBio-integration\temp_files\pdf_file.pdf','rb'),'application/pdf')
         headers = self.headers
+        headers.pop('Accept')
+        headers.pop('Content-Type')
         headers.update({'Content-Encoding': 'gzip', 'User-Agent': self.USER_AGENT})
-
         files = {'file': file}
-        properties = {'name': 'bitstream2', 'metadata': metadata, 'bundleName': 'ORIGINAL'}
+        properties = {'name': 'pdf_file.pdf', 'metadata': metadata, 'bundleName': 'ORIGINAL'}
 
-        payload = {'properties': json.dumps(properties) + ';application/json'}
+        payload = {'properties': json.dumps(properties) + ';type=application/json'}
         response = requests.post(url, headers=self.headers, files=files, data=payload)
         response.json()
 
