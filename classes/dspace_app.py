@@ -174,7 +174,7 @@ class Dspace:
         headers['Accept'] = 'application/json'
 
         payload = {
-            "name": "Teste de joao 2 de arquivo",
+            "name": data['dc.title'][0]['value'],
             "metadata": data,
             "inArchive": True,
             "discoverable": True,
@@ -223,7 +223,7 @@ class Dspace:
         try:
             response = requests.post(url, headers=headers, files=files, data=payload)
             response_json = response.json()
-            logger.success(f'File {filename} uploaded to bundle {bundle_uuid}. Response: {response_json}')
+            logger.success(f'File {filename} uploaded to bundle {bundle_uuid}.')
             return response_json
         except Exception as e:
             logger.error(f'Failed to upload file {filename} to bundle {bundle_uuid}. Error: {e}')

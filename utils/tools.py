@@ -61,7 +61,7 @@ def collect_publication_info(publication_data: dict):
 
     return dublincore
 
-def create_single_metadata(item, language='pt_BR', place=-1):
+def create_single_metadata(item, language=None, place=-1):
     if language == 'pt_BR':
         place = 0
     if not language:
