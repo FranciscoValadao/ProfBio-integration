@@ -4,7 +4,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.
 
 from classes.ojs import OJS
 from classes.dspace_app import Dspace
-from utils.tools import collect_publication_info, format_filename, format_metadata, get_file_mimetype
+from utils.tools import collect_publication_info, format_filename, build_metadata, get_file_mimetype
 from utils.constants import TEMP_FILES
 
 def ojs_flow():
@@ -17,7 +17,7 @@ def ojs_flow():
             submission_id = sub.get('submissionId')
             publication = ojs.get_publication(publication_id, submission_id)
             metadata = collect_publication_info(publication)
-            filename = format_filename(metadata['title'])
+            filename = format_filename(metadata['dc.title'])
             categories = sub['categoryIds']
             for cat in categories:
                 cat_name = ojs.categories[cat]
@@ -32,6 +32,7 @@ def ojs_flow():
                     file_id = ojs.get_submission_file_id(submission_id)
                     url_download = ojs.get_submission_file_url(file_id, submission_id)
                     ojs.download_file(url_download, filename)
+                    #TODO update relatorio
                     dspace_flow(filename, sub)
                     pass
                 case 'SCHEDULED':
@@ -48,14 +49,15 @@ def ojs_flow():
 
 def dspace_flow(filename, submission):
     dspace = Dspace()
-    dc_metadata = format_metadata(submission['metadata'])
-    category_uuid = dspace.get_category_uuid(submission['categoryNames'])
-    item_id = dspace.create_core_item(category_uuid, dc_metadata)
-    bundle_uuid = dspace.create_bundle(item_id, 'ORIGINAL')
-    filepath = os.path.join(TEMP_FILES, filename)
-    mimetype = get_file_mimetype(filepath)
-    file_metadata = dc_metadata
-    success = dspace.upload_file_to_item(bundle_uuid, filename, filepath, mimetype, file_metadata)
+    dc_metadata = build_metadata(submission['metadata'])
+    category_uuids = dspace.get_categorys_uuids(submission['categoryNames'])
+    for category_uuid in category_uuids:
+        item_id = dspace.create_core_item(category_uuid, dc_metadata)
+        bundle_uuid = dspace.create_bundle(item_id, 'ORIGINAL')
+        filepath = os.path.join(TEMP_FILES, filename)
+        mimetype = get_file_mimetype(filepath)
+        file_metadata = dc_metadata
+        success = dspace.upload_file_to_item(bundle_uuid, filename, filepath, mimetype, file_metadata)
     pass
 
 if __name__ == '__main__':

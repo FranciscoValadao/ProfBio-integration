@@ -20,7 +20,7 @@ load_dotenv()
 
 class Dspace:
     def __init__(self):
-        logger.debug('Dspace initiation')
+        logger.debug('Initializing DSPACE class.')
         self.dspaceresturl = os.getenv('DSPACE')
         self.username = os.getenv('DSPACE_user')
         self.password = os.getenv('DSPACE_pass')
@@ -174,7 +174,7 @@ class Dspace:
         headers['Accept'] = 'application/json'
 
         payload = {
-            "name": "Teste de submissao de arquivo",
+            "name": "Teste de joao 2 de arquivo",
             "metadata": data,
             "inArchive": True,
             "discoverable": True,
@@ -208,30 +208,10 @@ class Dspace:
             return None
 
     def upload_file_to_item(self, bundle_uuid, filename, filepath, mimetype='application/pdf', file_metadata={}):
-        file_metadata = {
-            "dc.description": [
-                {
-                    "value": "example file",
-                    "language": None,
-                    "authority": None,
-                    "confidence": -1,
-                    "place": 0
-                }
-            ],
-            "dc.format": [
-                {
-                    "value": mimetype,
-                    "language": None,
-                    "authority": None,
-                    "confidence": -1,
-                    "place": 0
-                }
-            ]
-        }
-
         url = f'{self.dspaceresturl}core/bundles/{bundle_uuid}/bitstreams'
+        extension = mimetype.split('/')[-1]
 
-        file = ('pdf_file', open(filepath, 'rb'), mimetype)
+        file = ('pdf_file', open(filepath + f'.{extension}', 'rb'), mimetype)
         headers = self.headers
         headers.pop('Accept')
         headers.pop('Content-Type')
@@ -248,6 +228,18 @@ class Dspace:
         except Exception as e:
             logger.error(f'Failed to upload file {filename} to bundle {bundle_uuid}. Error: {e}')
             return None
+
+    def get_categorys_uuids(self, categories):
+        all_collections = self.get_collections_names()
+        ids = []
+        for category in categories:
+            try:
+                ids.append(all_collections[category])
+            except Exception as e:
+                logger.error(f'Failed to find category {category} in collections. Error: {e}')
+                continue
+        return ids
+
 
 if __name__ == '__main__':
     dspace = Dspace()

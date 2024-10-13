@@ -11,7 +11,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.
 from utils.constants import TEMP_FILES
 
 logger.add('logs.txt',
-           level='SUCCESS',
+           level='WARNING',
            mode='a',
            rotation='5 MB'
            )
@@ -91,9 +91,9 @@ class OJS:
     def download_file(self, url, title):
         response = self.session.post(url)
         if response.status_code == 200:
-            with open(os.path.join(TEMP_FILES,f'{title}.pdf'), 'wb') as f:
+            with open(os.path.join(TEMP_FILES,f'{title}.pdf'), 'wb') as f: #TODO alterar extensão do arquivo
                 f.write(response.content)
-            print('File downloaded successfully.')
+            logger.success('File downloaded successfully.')
         return response.content
 
     def get_publication(self, publication_id, submission_id):
