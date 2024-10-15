@@ -4,7 +4,6 @@ import os
 import sys
 import re
 from bs4 import BeautifulSoup
-import mimetypes
 from loguru import logger
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
@@ -28,101 +27,145 @@ class OJS:
         self.auth = os.getenv('OJS_key')
         self.session = requests.Session()
         self.session.headers.update({"Authorization": self.auth})
-        self.csrf = self.get_csrf()
-        self.ssid = self.get_ssid()
-        self.submissions = self.get_submissions()
-        self.categories = self.get_categories_ids()
-        logger.success("OJS class iniciated.")
-
+        try:
+            self.csrf = self.get_csrf()
+            self.ssid = self.get_ssid()
+            self.submissions = self.get_submissions()
+            self.categories = self.get_categories_ids()
+            logger.success("OJS class initiated.")
+        except Exception as e:
+            logger.error(f"Error initializing OJS class: {str(e)}")
+            raise
 
     def get_csrf(self):
-        response = self.session.get('https://submissaorepositorio-hml.profbio.ufmg.br/index/login')
-        texto = response.text
-        resultado = re.search(r'value="([a-zA-Z0-9]+)"', texto)
-        return resultado.group(1) if resultado else None
+        try:
+            response = self.session.get('https://submissaorepositorio-hml.profbio.ufmg.br/index/login')
+            texto = response.text
+            resultado = re.search(r'value="([a-zA-Z0-9]+)"', texto)
+            logger.success(f"CSRF token found")
+            return resultado.group(1) if resultado else None
+        except Exception as e:
+            logger.error(f"Error fetching CSRF token: {str(e)}")
+            return None
 
     def get_ssid(self):
-        payload = {
-            'csrfToken': self.csrf,
-            'source': '/index.php/index/admin',
-            'username': self.username,
-            'password': self.password,
-            'remember': '1'
-        }
-        response = self.session.post('https://submissaorepositorio-hml.profbio.ufmg.br/index/login/signIn', data=payload)
-        ssid = response.headers.get('Set-Cookie', '').split(';')[0]
-        return ssid
+        try:
+            payload = {
+                'csrfToken': self.csrf,
+                'source': '/index.php/index/admin',
+                'username': self.username,
+                'password': self.password,
+                'remember': '1'
+            }
+            response = self.session.post('https://submissaorepositorio-hml.profbio.ufmg.br/index/login/signIn', data=payload)
+            ssid = response.headers.get('Set-Cookie', '').split(';')[0]
+            return ssid
+        except Exception as e:
+            logger.error(f"Error fetching SSID: {str(e)}")
+            return None
 
     def get_submissions(self):
         logger.debug("Fetching submissions.")
-        url = self.OJSresturl + '/submissions'
-        response = self.session.get(url)
-        data = response.json()
-        return data
+        try:
+            url = self.OJSresturl + '/submissions'
+            response = self.session.get(url)
+            data = response.json()
+            logger.success("Submissions found.")
+            return data
+        except Exception as e:
+            logger.error(f"Error fetching submissions: {str(e)}")
+            return {}
 
     def separate_submissions_by_status(self):
-        status_dict = {'QUEUED': [], 'SCHEDULED': [], 'PUBLISHED': [], 'DECLINED': []}
-        for item in self.submissions.get('items', []):
-            for pub in item.get('publications', []):
-                match pub.get('status', 0):
-                    case 1:
-                        status_dict['QUEUED'].append(pub)
-                    case 3:
-                        status_dict['SCHEDULED'].append(pub)
-                    case 4:
-                        status_dict['PUBLISHED'].append(pub)
-                    case 5:
-                        status_dict['DECLINED'].append(pub)
-                    case _:
-                        pass
-        return status_dict
+        try:
+            status_dict = {'QUEUED': [], 'SCHEDULED': [], 'PUBLISHED': [], 'DECLINED': []}
+            for item in self.submissions.get('items', []):
+                for pub in item.get('publications', []):
+                    match pub.get('status', 0):
+                        case 1:
+                            status_dict['QUEUED'].append(pub)
+                        case 3:
+                            status_dict['SCHEDULED'].append(pub)
+                        case 4:
+                            status_dict['PUBLISHED'].append(pub)
+                        case 5:
+                            status_dict['DECLINED'].append(pub)
+                        case _:
+                            pass
+            return status_dict
+        except Exception as e:
+            logger.error(f"Error separating submissions by status: {str(e)}")
+            return {}
 
     def get_submission_file_id_and_mimetype(self, submission_id):
-        url = self.OJSresturl + f'/submissions/{submission_id}/files'
-        response = self.session.get(url)
-        file_id = response.json().get('items', [])[0].get('fileId', None) #TODO pegar todos os file_ids
-        mimetype = response.json().get('items', [])[0].get('mimetype', None) #TODO pegar todos os mimetype
-        #TODO ter certeza que só da pra ter 1 arquivo por submission
-        return file_id, mimetype #TODO retornar listas
+        try:
+            url = self.OJSresturl + f'/submissions/{submission_id}/files'
+            response = self.session.get(url)
+            file_id = response.json().get('items', [])[0].get('fileId', None) #TODO file_id as a list
+            mimetype = response.json().get('items', [])[0].get('mimetype', None) #TODO mimetype as a list
+            logger.success(f"File ID and mimetype for submission {submission_id} found!")
+            return file_id, mimetype
+        except Exception as e:
+            logger.error(f"Error fetching file ID and mimetype for submission {submission_id}: {str(e)}")
+            return None, None
 
     def get_submission_file_url(self, file_id, submission_id):
-        url = self.OJSresturl + f'/submissions/{submission_id}/files/{file_id}?stageId=1'
-        response = self.session.get(url)
-        data = response.json()
-        return data.get('url', None)
+        try:
+            url = self.OJSresturl + f'/submissions/{submission_id}/files/{file_id}?stageId=1'
+            response = self.session.get(url)
+            data = response.json()
+            return data.get('url', None)
+        except Exception as e:
+            logger.error(f"Error fetching file URL for file {file_id} in submission {submission_id}: {str(e)}")
+            return None
 
     def download_file(self, url, title, extension):
-        response = self.session.post(url)
-        if response.status_code == 200:
-            with open(os.path.join(TEMP_FILES,f'{title}{extension}'), 'wb') as f:
-                f.write(response.content)
-            logger.success('File downloaded successfully.')
-        return response.content
+        try:
+            response = self.session.post(url)
+            if response.status_code == 200:
+                file = f'{title}{extension}'
+                with open(os.path.join(TEMP_FILES, file), 'wb') as f:
+                    f.write(response.content)
+                logger.success(f'File {title} downloaded successfully.')
+            return response.content
+        except Exception as e:
+            logger.error(f"Error downloading file from {url}: {str(e)}")
+            return None
 
     def get_publication(self, publication_id, submission_id):
-        url = self.OJSresturl + f'/submissions/{submission_id}/publications/{publication_id}'
-        response = self.session.get(url)
-        data = response.json()
-        return data
+        try:
+            url = self.OJSresturl + f'/submissions/{submission_id}/publications/{publication_id}'
+            response = self.session.get(url)
+            data = response.json()
+            logger.success('Publication found')
+            return data
+        except Exception as e:
+            logger.error(f"Error fetching publication {publication_id} for submission {submission_id}: {str(e)}")
+            return None
 
     def get_categories_ids(self):
-        url = 'https://submissaorepositorio-hml.profbio.ufmg.br/revista/$$$call$$$/grid/settings/category/category-category-grid/edit-category?'
-        response = self.session.get(url)
-        page_content = response.json()['content']
-        soup = BeautifulSoup(page_content, 'html.parser')
-        options = soup.find_all('option')
-        categories_ids = {}
-        for opt in options:
-            try:
-                id = int(opt.get('value'))
-            except:
-                continue
-            category = opt.text.split(' - ')[1]
-            categories_ids[id] = category
-        return categories_ids
+        try:
+            url = 'https://submissaorepositorio-hml.profbio.ufmg.br/revista/$$$call$$$/grid/settings/category/category-category-grid/edit-category?'
+            response = self.session.get(url)
+            page_content = response.json()['content']
+            soup = BeautifulSoup(page_content, 'html.parser')
+            options = soup.find_all('option')
+            categories_ids = {}
+            for opt in options:
+                try:
+                    id = int(opt.get('value'))
+                except ValueError:
+                    continue
+                category = opt.text.split(' - ')[1]
+                categories_ids[id] = category
+            return categories_ids
+        except Exception as e:
+            logger.error(f"Error fetching categories IDs: {str(e)}")
+            return {}
 
 if __name__ == '__main__':
-    ojs = OJS()
-    submission_status_dict = ojs.separate_submissions_by_status()
-
-
+    try:
+        ojs = OJS()
+        submission_status_dict = ojs.separate_submissions_by_status()
+    except Exception as e:
+        logger.critical(f"Critical error in main execution: {str(e)}")
