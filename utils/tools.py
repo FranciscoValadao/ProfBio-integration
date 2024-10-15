@@ -28,7 +28,7 @@ def collect_authors(authors: list):
                         authors_and_contributors['dc.contributor'] += ', ' + name
     return authors_and_contributors
 
-def collect_publication_info(publication_data: dict):
+def collect_publication_info(publication_data: dict, mimetype:str):
     """Function to collect dublincore metadata from the publication dictionary
 
     Args:
@@ -36,29 +36,23 @@ def collect_publication_info(publication_data: dict):
     """
     # metadata_list = ['title', 'creator', 'subject', 'description', 'publisher', 'contributor','date',
     #                 'type', 'format', 'identifier', 'source', 'language', 'relation', 'coverage', 'rights']
+
     dublincore = {}
 
     dublincore['dc.title'] = (publication_data.get('fullTitle', {})).get('pt_BR', '')
-
     creator_publisher_contributors = collect_authors(publication_data.get('authors', []))
     dublincore.update(creator_publisher_contributors)
-
     dublincore['dc.subject'] = publication_data.get('keywords', {})
-
     dublincore['dc.description.abstract'] = publication_data.get('subjects', {})
-
     dublincore['dc.date.issued'] = publication_data.get('datePublished', '')
     dublincore['dc.type'] = publication_data.get('type', {})
-
-    #dublincore['format'] is the MIME type of the file downloaded
-
+    dublincore['dc.format'] = mimetype
     dublincore['dc.identifier'] = publication_data.get('doiObject', '')
     dublincore['dc.source'] = publication_data.get('source', {})
     dublincore['dc.language'] = publication_data.get('languages', {})
     dublincore['dc.relation'] = publication_data.get('source', {})
     dublincore['dc.coverage.spatial'] = publication_data.get('categoryIds', [])
     dublincore['dc.rights'] = publication_data.get('copyrightHolder', {})
-
     return dublincore
 
 def create_single_metadata(item, language=None, place=-1):
@@ -116,5 +110,5 @@ def format_filename(text: str, lowercase: bool = True) -> str:
     return text[:200]
 
 def get_file_mimetype(filepath):
-    mimetype, _ = mimetypes.guess_type(filepath + '.pdf') #TODO alterar extensão do arquivo
+    mimetype, _ = mimetypes.guess_type(filepath) #TODO alterar extensão do arquivo
     return mimetype

@@ -4,6 +4,7 @@ import os
 import sys
 import re
 from bs4 import BeautifulSoup
+import mimetypes
 from loguru import logger
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
@@ -76,11 +77,13 @@ class OJS:
                         pass
         return status_dict
 
-    def get_submission_file_id(self, submission_id):
+    def get_submission_file_id_and_mimetype(self, submission_id):
         url = self.OJSresturl + f'/submissions/{submission_id}/files'
         response = self.session.get(url)
         file_id = response.json().get('items', [])[0].get('fileId', None)
-        return file_id
+        mimetype = response.json().get('items', [])[0].get('mimetype', None)
+        #TODO ter certeza que só da pra ter 1 arquivo por submission
+        return file_id, mimetype
 
     def get_submission_file_url(self, file_id, submission_id):
         url = self.OJSresturl + f'/submissions/{submission_id}/files/{file_id}?stageId=1'
@@ -88,10 +91,10 @@ class OJS:
         data = response.json()
         return data.get('url', None)
 
-    def download_file(self, url, title):
+    def download_file(self, url, title, extension):
         response = self.session.post(url)
         if response.status_code == 200:
-            with open(os.path.join(TEMP_FILES,f'{title}.pdf'), 'wb') as f: #TODO alterar extensão do arquivo
+            with open(os.path.join(TEMP_FILES,f'{title}{extension}'), 'wb') as f:
                 f.write(response.content)
             logger.success('File downloaded successfully.')
         return response.content

@@ -4,7 +4,7 @@ import os
 import sys
 import json
 from loguru import logger
-import dspace_rest_client
+import mimetypes
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
 
@@ -207,11 +207,9 @@ class Dspace:
             logger.error(f'Failed to create bundle for item {item_uuid}. Error: {e}')
             return None
 
-    def upload_file_to_item(self, bundle_uuid, filename, filepath, mimetype='application/pdf', file_metadata={}):
+    def upload_file_to_item(self, bundle_uuid, filename, filepath, extension, file_metadata={}):
         url = f'{self.dspaceresturl}core/bundles/{bundle_uuid}/bitstreams'
-        extension = mimetype.split('/')[-1]
-
-        file = ('pdf_file', open(filepath + f'.{extension}', 'rb'), mimetype)
+        file = (filename, open(f'{filepath}{extension}', 'rb'), extension)
         headers = self.headers
         headers.pop('Accept')
         headers.pop('Content-Type')
@@ -242,37 +240,6 @@ class Dspace:
 
 
 if __name__ == '__main__':
-    dspace = Dspace()
-    metadata= {
-                "dc.contributor.author": [
-                {
-                    "value": "Joao Dias",
-                    "language": "en",
-                    "authority": None,
-                    "confidence": -1
-                }
-                ],
-                "dc.title": [
-                {
-                    "value": "Implementando a integração entre o OJS e o Dspace",
-                    "language": "en",
-                    "authority": None,
-                    "confidence": -1
-                }
-                ],
-                "dc.type": [
-                {
-                    "value": "Journal Article",
-                    "language": "en",
-                    "authority": None,
-                    "confidence": -1
-                }
-                ]
-            }
-    #TODO Create insert functions
-    item_id = dspace.create_core_item('9683e393-4c0f-4a2f-b8ca-c06df6e42dde', metadata)
-    bundle_uuid = dspace.create_bundle(item_id, 'ORIGINAL')
-    success = dspace.upload_file_to_item(bundle_uuid)
-
+    ...
 
 
