@@ -215,14 +215,13 @@ class Dspace:
 
     def upload_file_to_item(self, bundle_uuid, filename, filepath, extension, file_metadata={}):
         url = f'{self.dspaceresturl}core/bundles/{bundle_uuid}/bitstreams'
-        file = (filename, open(f'{filepath}{extension}', 'rb'), extension)
+        file = (filename, open(f'{filepath}', 'rb'), file_metadata['dc.format'])
         headers = self.headers
         headers.pop('Accept')
         headers.pop('Content-Type')
         headers.update({'Content-Encoding': 'gzip', 'User-Agent': self.USER_AGENT})
         files = {'file': file}
         properties = {'name': filename, 'metadata': file_metadata, 'bundleName': 'ORIGINAL'}
-
         payload = {'properties': json.dumps(properties) + ';type=application/json'}
         try:
             response = requests.post(url, headers=headers, files=files, data=payload)
