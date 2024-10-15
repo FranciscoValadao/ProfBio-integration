@@ -29,6 +29,7 @@ def ojs_flow():
             match status:
                 case 'QUEUED':
                     file_id, mimetype = ojs.get_submission_file_id_and_mimetype(submission_id)
+                    #TODO iterar file_id e mimetype lista
                     url_download = ojs.get_submission_file_url(file_id, submission_id)
                     metadata = collect_publication_info(publication, mimetype)
                     filename = format_filename(metadata['dc.title'])
@@ -62,6 +63,7 @@ def dspace_flow(filename, submission):
         filepath = os.path.join(TEMP_FILES, f"{filename}{submission['extension']}")
         file_metadata = dc_metadata
         success = dspace.upload_file_to_item(bundle_uuid, filename, filepath, submission['extension'], file_metadata)
+        #TODO APAGAR ARQUVIOS DA TEMP_FILES
     pass
 
 if __name__ == '__main__':

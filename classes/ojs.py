@@ -80,10 +80,10 @@ class OJS:
     def get_submission_file_id_and_mimetype(self, submission_id):
         url = self.OJSresturl + f'/submissions/{submission_id}/files'
         response = self.session.get(url)
-        file_id = response.json().get('items', [])[0].get('fileId', None)
-        mimetype = response.json().get('items', [])[0].get('mimetype', None)
+        file_id = response.json().get('items', [])[0].get('fileId', None) #TODO pegar todos os file_ids
+        mimetype = response.json().get('items', [])[0].get('mimetype', None) #TODO pegar todos os mimetype
         #TODO ter certeza que só da pra ter 1 arquivo por submission
-        return file_id, mimetype
+        return file_id, mimetype #TODO retornar listas
 
     def get_submission_file_url(self, file_id, submission_id):
         url = self.OJSresturl + f'/submissions/{submission_id}/files/{file_id}?stageId=1'
