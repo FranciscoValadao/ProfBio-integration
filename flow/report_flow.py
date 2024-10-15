@@ -4,9 +4,11 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.
 
 from classes.ojs import OJS
 from classes.dspace_app import Dspace
+
 from utils.tools import collect_publication_info, format_filename, build_metadata
 from utils.constants import TEMP_FILES
 import mimetypes
+
 
 def ojs_flow():
     publication_dict = dict()
@@ -24,7 +26,6 @@ def ojs_flow():
                     sub['categoryNames'] = [cat_name]
                 else:
                     sub['categoryNames'].append(cat_name)
-
             match status:
                 case 'QUEUED':
                     file_id, mimetype = ojs.get_submission_file_id_and_mimetype(submission_id)
@@ -36,6 +37,7 @@ def ojs_flow():
                     sub['extension'] = extension
                     ojs.download_file(url_download, filename, extension)
                     #TODO update relatorio
+
                     dspace_flow(filename, sub)
                     pass
                 case 'SCHEDULED':

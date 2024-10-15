@@ -106,9 +106,4 @@ def format_filename(text: str, lowercase: bool = True) -> str:
     text = re.sub(r'[^\x00-\x7F]', '', text)
     if lowercase:
         text = text.lower()
-
     return text[:200]
-
-def get_file_mimetype(filepath):
-    mimetype, _ = mimetypes.guess_type(filepath) #TODO alterar extensão do arquivo
-    return mimetype

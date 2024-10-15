@@ -2,7 +2,7 @@ import streamlit as st
 import debugpy
 
 pg = st.navigation([st.Page("navigation/home_page.py", title="Home Page"),
-                    st.Page("navigation/reports.py", title="Relatórios"),
+                    st.Page("navigation/reports_page.py", title="Relatórios"),
                     st.Page("navigation/config_page.py", title="Configurações e acesso")
                      ])
 pg.run()

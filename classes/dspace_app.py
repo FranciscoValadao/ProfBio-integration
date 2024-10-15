@@ -6,6 +6,7 @@ import json
 from loguru import logger
 import mimetypes
 
+
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
 
 from utils.constants import TEMP_FILES
@@ -29,7 +30,9 @@ class Dspace:
         self.headers = {'X-XSRF-TOKEN': self.csrf,
                    'Authorization': self.bearer,
                    'Cookie':self.csrf_cookies}
+
         logger.success('Dspace class initiated.')
+
         self.USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'
 
     def get_bearer(self, auth_response):
@@ -145,6 +148,7 @@ class Dspace:
         try:
             with open(os.path.join(TEMP_FILES, f'{title}.pdf'), 'rb') as f:
                 files = {'file': (f'{title}.pdf', f, 'application/pdf')}
+
                 payload = {"op": "add",
                            "path": "/sections/license",
                            "value": True,
@@ -167,8 +171,9 @@ class Dspace:
             name_id[col['name']] = col['id']
         return name_id
 
-    def create_core_item(self, owning_collection, data: dict = {}):
-        url = self.dspaceresturl + f'core/items' + f'?owningCollection={owning_collection}'
+
+    def create_core_item(self, owning_collection, data:dict={}):
+        url = self.dspaceresturl + f'core/items' +f'?owningCollection={owning_collection}'
         headers = self.headers
         headers['Content-Type'] = 'application/json'
         headers['Accept'] = 'application/json'
@@ -198,6 +203,7 @@ class Dspace:
             "name": name,
             "metadata": {}
         }
+
         try:
             response = requests.post(url_bundle, headers=headers, data=json.dumps(payload))
             bundle_uuid = response.json().get('uuid')
