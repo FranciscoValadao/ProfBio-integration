@@ -81,6 +81,7 @@ class OJS:
             status_dict = {'QUEUED': [], 'SCHEDULED': [], 'PUBLISHED': [], 'DECLINED': []}
             for item in self.submissions.get('items', []):
                 for pub in item.get('publications', []):
+                    pub['stageId'] = item.get('stageId', 1)
                     match pub.get('status', 0):
                         case 1:
                             status_dict['QUEUED'].append(pub)
@@ -109,9 +110,9 @@ class OJS:
             logger.error(f"Error fetching file ID and mimetype for submission {submission_id}: {str(e)}")
             return None, None
 
-    def get_submission_file_url(self, file_id, submission_id):
+    def get_submission_file_url(self, file_id, submission_id, stage_id=1):
         try:
-            url = self.OJSresturl + f'/submissions/{submission_id}/files/{file_id}?stageId=1'
+            url = self.OJSresturl + f'/submissions/{submission_id}/files/{file_id}?stageId={stage_id}'
             response = self.session.get(url)
             data = response.json()
             return data.get('url', None)
