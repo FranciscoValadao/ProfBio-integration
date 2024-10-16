@@ -4,6 +4,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.
 
 from classes.ojs import OJS
 from classes.dspace_app import Dspace
+from classes.reports import ReportPDF
 
 from utils.tools import collect_publication_info, format_filename, build_metadata
 from utils.constants import TEMP_FILES
@@ -11,8 +12,10 @@ import mimetypes
 
 
 def ojs_flow():
-    publication_dict = dict()
+    report = ReportPDF()
+    report.create_title()
     ojs = OJS()
+    report.create_subtitle(len(ojs.submissions['items']))
     submission_status_dict = ojs.separate_submissions_by_status()
     for status, submissions in submission_status_dict.items():
         for sub in submissions:
@@ -28,30 +31,41 @@ def ojs_flow():
                     sub['categoryNames'].append(cat_name)
             match status:
                 case 'QUEUED':
+                    if not report.subtitle_created.get('QUEUED', False):
+                        report.create_submissions_subtitle("Publicações em fila:")
+                        report.subtitle_created['QUEUED'] = True
+
                     file_id, mimetype = ojs.get_submission_file_id_and_mimetype(submission_id)
                     #TODO iterar file_id e mimetype lista
-                    url_download = ojs.get_submission_file_url(file_id, submission_id)
+                    url_download = ojs.get_submission_file_url(file_id, submission_id, stage_id=sub['stageId'])
                     metadata = collect_publication_info(publication, mimetype)
                     filename = format_filename(metadata['dc.title'])
                     extension = mimetypes.guess_extension(mimetype)
                     sub['metadata'] = metadata
                     sub['extension'] = extension
                     ojs.download_file(url_download, filename, extension)
-                    #TODO update relatorio
-
+                    report.insert_submissions(f"{metadata['dc.title']}")
                     dspace_flow(filename, sub)
                     pass
                 case 'SCHEDULED':
-                    #TODO: Create a function to add this to the report about scheduled publications
+                    if not report.subtitle_created.get('SCHEDULED', False):
+                        report.create_submissions_subtitle("Publicações agendadas:")
+                        report.subtitle_created['SCHEDULED'] = True
                     pass
                 case 'PUBLISHED':
-                    #TODO: Create a function to send the publication to Dspace and then report as published and saved on DSPACE
+                    if not report.subtitle_created.get('PUBLISHED', False):
+                        report.create_submissions_subtitle("Publicações Concluídas:")
+                        report.subtitle_created['PUBLISHED'] = True
                     pass
                 case 'DECLINED':
-                    #TODO: Create a function to add this to the report about declined publications with the reason
+                    if not report.subtitle_created.get('DECLINED', False):
+                        report.create_submissions_subtitle("Publicações Concluídas:")
+                        report.subtitle_created['DECLINED'] = True
                     pass
                 case _:
                     pass
+
+    report.save_pdf()
 
 def dspace_flow(filename, submission):
     dspace = Dspace()
