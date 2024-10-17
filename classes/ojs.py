@@ -105,8 +105,9 @@ class OJS:
             items = response.json().get('items', [])
             id_mime = []
             for item in items:
-                id_mime.append({'file_id':item.get('fileId', None),
-                 'mimetype':item.get('mimetype', None)})
+                id_mime.append(
+                    {'file_id':item.get('fileId', None),
+                    'mimetype':item.get('mimetype', None)})
             logger.success(f"File ID and mimetype for submission {submission_id} found!")
             return id_mime
         except Exception as e:
@@ -128,14 +129,23 @@ class OJS:
         try:
             response = self.session.post(url)
             if response.status_code == 200:
-                file = title
-                with open(os.path.join(TEMP_FILES, file), 'wb') as f:
+                file_path = os.path.join(TEMP_FILES, title)
+                file_name, file_extension = os.path.splitext(title)
+                counter = 1
+                while os.path.exists(file_path):
+                    file_path = os.path.join(TEMP_FILES, f'{file_name}({counter}){file_extension}')
+                    counter += 1
+                with open(file_path, 'wb') as f:
                     f.write(response.content)
-                logger.success(f'File {title} downloaded successfully.')
-            return response.content
+                logger.success(f'File {file_path} downloaded successfully.')
+                return file_path.split('\\')[-1]
+            else:
+                logger.error(f'Failed to download file. Status code: {response.status_code}')
+                return None
         except Exception as e:
             logger.error(f"Error downloading file from {url}: {str(e)}")
             return None
+
 
     def get_publication(self, publication_id, submission_id):
         try:

@@ -1,6 +1,13 @@
 import os
 import sys
+from loguru import logger
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
+
+logger.add('logs.txt',
+           level='WARNING',
+           mode='a',
+           rotation='5 MB'
+           )
 
 from classes.ojs import OJS
 from classes.dspace_app import Dspace
@@ -43,7 +50,7 @@ def ojs_flow():
                         file['name'] = file['name']['pt_BR']
                         file['filename'] = format_filename(file['name'])
                         file['extension'] = mimetypes.guess_extension(file['mimetype'])
-                        ojs.download_file(file['url'], file['filename'])
+                        file['name'] = ojs.download_file(file['url'], file['filename'])
                     metadata = collect_publication_info(publication, files)
                     sub['metadata'] = metadata
                     report.insert_submissions(f"{metadata['dc.title']}")
@@ -72,16 +79,19 @@ def ojs_flow():
 def dspace_flow(files, submission):
     dspace = Dspace()
     dc_metadata = build_metadata(submission['metadata'])
-    category_uuids = dspace.get_categorys_uuids(submission['categoryNames'])
-    for category_uuid in category_uuids:
-        item_id = dspace.create_core_item(category_uuid, dc_metadata)
-        bundle_uuid = dspace.create_bundle(item_id, 'ORIGINAL')
-        file_metadata = dc_metadata
-    for file in files:
-        file['path'] = os.path.join(TEMP_FILES, f"{file['filename']}")
-        file_metadata['dc.title'][0]['value'] = file['name']
-        success = dspace.upload_file_to_item(bundle_uuid, file, file_metadata)
-        delete_file(file['path'])
+    try:
+        category_uuids = dspace.get_categorys_uuids(submission['categoryNames'])
+        for category_uuid in category_uuids:
+            item_id = dspace.create_core_item(category_uuid, dc_metadata)
+            bundle_uuid = dspace.create_bundle(item_id, 'ORIGINAL')
+            file_metadata = dc_metadata
+        for file in files:
+            file['path'] = os.path.join(TEMP_FILES, f"{file['name']}")
+            file_metadata['dc.title'][0]['value'] = file['name']
+            success = dspace.upload_file_to_item(bundle_uuid, file, file_metadata)
+            delete_file(file['path'])
+    except Exception as e:
+        logger.error(f'Dspace flow error: {e}')
     pass
 
 if __name__ == '__main__':
