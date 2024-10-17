@@ -1,6 +1,8 @@
 import os
 import re
 import mimetypes
+from loguru import logger
+import os
 
 def collect_authors(authors: list):
     authors_and_contributors = {'dc.creator': '', 'dc.contributor': ''}
@@ -28,7 +30,7 @@ def collect_authors(authors: list):
                         authors_and_contributors['dc.contributor'] += ', ' + name
     return authors_and_contributors
 
-def collect_publication_info(publication_data: dict, mimetypes:str):
+def collect_publication_info(publication_data: dict, files):
     """Function to collect dublincore metadata from the publication dictionary
 
     Args:
@@ -46,7 +48,7 @@ def collect_publication_info(publication_data: dict, mimetypes:str):
     dublincore['dc.description.abstract'] = publication_data.get('subjects', {})
     dublincore['dc.date.issued'] = publication_data.get('datePublished', '')
     dublincore['dc.type'] = publication_data.get('type', {})
-    dublincore['dc.format'] = mimetypes
+    dublincore['dc.format'] = [file['mimetype'] for file in files]
     dublincore['dc.identifier'] = publication_data.get('doiObject', '')
     dublincore['dc.source'] = publication_data.get('source', {})
     dublincore['dc.language'] = publication_data.get('languages', {})
@@ -107,3 +109,13 @@ def format_filename(text: str, lowercase: bool = True) -> str:
     if lowercase:
         text = text.lower()
     return text[:200]
+
+def delete_file(filepath):
+    try:
+        if os.path.exists(filepath):
+            os.remove(filepath)
+            logger.info(f"File '{filepath}' deleted.")
+        else:
+            logger.warning(f"File '{filepath}' not found.")
+    except Exception as e:
+        logger.error(f"Error while deleting file: {e}")

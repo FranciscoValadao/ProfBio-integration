@@ -128,7 +128,7 @@ class OJS:
         try:
             response = self.session.post(url)
             if response.status_code == 200:
-                file = f'{title}'
+                file = title
                 with open(os.path.join(TEMP_FILES, file), 'wb') as f:
                     f.write(response.content)
                 logger.success(f'File {title} downloaded successfully.')

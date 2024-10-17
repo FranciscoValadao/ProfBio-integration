@@ -6,7 +6,7 @@ from classes.ojs import OJS
 from classes.dspace_app import Dspace
 from classes.reports import ReportPDF
 
-from utils.tools import collect_publication_info, format_filename, build_metadata
+from utils.tools import collect_publication_info, format_filename, build_metadata, delete_file
 from utils.constants import TEMP_FILES
 import mimetypes
 
@@ -40,12 +40,11 @@ def ojs_flow():
                     for file in files:
                         file.update(ojs.get_submission_file_url_and_name(
                                                         file['file_id'], submission_id, stage_id=sub['stageId']))
-                        # file['language'] = list(publication.get('languages').values())[0][0]
                         file['name'] = file['name']['pt_BR']
                         file['filename'] = format_filename(file['name'])
                         file['extension'] = mimetypes.guess_extension(file['mimetype'])
                         ojs.download_file(file['url'], file['filename'])
-                    metadata = collect_publication_info(publication, mimetypes)
+                    metadata = collect_publication_info(publication, files)
                     sub['metadata'] = metadata
                     report.insert_submissions(f"{metadata['dc.title']}")
                     dspace_flow(files, sub)
@@ -78,10 +77,11 @@ def dspace_flow(files, submission):
         item_id = dspace.create_core_item(category_uuid, dc_metadata)
         bundle_uuid = dspace.create_bundle(item_id, 'ORIGINAL')
         file_metadata = dc_metadata
-        for file in files:
-            file['path'] = os.path.join(TEMP_FILES, f"{file['filename']}")
-            success = dspace.upload_file_to_item(bundle_uuid, file, file_metadata)
-        #TODO APAGAR ARQUVIOS DA TEMP_FILES
+    for file in files:
+        file['path'] = os.path.join(TEMP_FILES, f"{file['filename']}")
+        file_metadata['dc.title'][0]['value'] = file['name']
+        success = dspace.upload_file_to_item(bundle_uuid, file, file_metadata)
+        delete_file(file['path'])
     pass
 
 if __name__ == '__main__':
