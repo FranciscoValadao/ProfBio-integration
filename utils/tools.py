@@ -28,7 +28,7 @@ def collect_authors(authors: list):
                         authors_and_contributors['dc.contributor'] += ', ' + name
     return authors_and_contributors
 
-def collect_publication_info(publication_data: dict, mimetype:str):
+def collect_publication_info(publication_data: dict, mimetypes:str):
     """Function to collect dublincore metadata from the publication dictionary
 
     Args:
@@ -46,7 +46,7 @@ def collect_publication_info(publication_data: dict, mimetype:str):
     dublincore['dc.description.abstract'] = publication_data.get('subjects', {})
     dublincore['dc.date.issued'] = publication_data.get('datePublished', '')
     dublincore['dc.type'] = publication_data.get('type', {})
-    dublincore['dc.format'] = mimetype
+    dublincore['dc.format'] = mimetypes
     dublincore['dc.identifier'] = publication_data.get('doiObject', '')
     dublincore['dc.source'] = publication_data.get('source', {})
     dublincore['dc.language'] = publication_data.get('languages', {})

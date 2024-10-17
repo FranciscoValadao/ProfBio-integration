@@ -35,17 +35,20 @@ def ojs_flow():
                         report.create_submissions_subtitle("Publicações em fila:")
                         report.subtitle_created['QUEUED'] = True
 
-                    file_id, mimetype = ojs.get_submission_file_id_and_mimetype(submission_id)
+                    files = ojs.get_submission_file_ids_and_mimetypes(submission_id)
                     #TODO iterar file_id e mimetype lista
-                    url_download = ojs.get_submission_file_url(file_id, submission_id, stage_id=sub['stageId'])
-                    metadata = collect_publication_info(publication, mimetype)
-                    filename = format_filename(metadata['dc.title'])
-                    extension = mimetypes.guess_extension(mimetype)
+                    for file in files:
+                        file.update(ojs.get_submission_file_url_and_name(
+                                                        file['file_id'], submission_id, stage_id=sub['stageId']))
+                        # file['language'] = list(publication.get('languages').values())[0][0]
+                        file['name'] = file['name']['pt_BR']
+                        file['filename'] = format_filename(file['name'])
+                        file['extension'] = mimetypes.guess_extension(file['mimetype'])
+                        ojs.download_file(file['url'], file['filename'])
+                    metadata = collect_publication_info(publication, mimetypes)
                     sub['metadata'] = metadata
-                    sub['extension'] = extension
-                    ojs.download_file(url_download, filename, extension)
                     report.insert_submissions(f"{metadata['dc.title']}")
-                    dspace_flow(filename, sub)
+                    dspace_flow(files, sub)
                     pass
                 case 'SCHEDULED':
                     if not report.subtitle_created.get('SCHEDULED', False):
@@ -67,16 +70,17 @@ def ojs_flow():
 
     report.save_pdf()
 
-def dspace_flow(filename, submission):
+def dspace_flow(files, submission):
     dspace = Dspace()
     dc_metadata = build_metadata(submission['metadata'])
     category_uuids = dspace.get_categorys_uuids(submission['categoryNames'])
     for category_uuid in category_uuids:
         item_id = dspace.create_core_item(category_uuid, dc_metadata)
         bundle_uuid = dspace.create_bundle(item_id, 'ORIGINAL')
-        filepath = os.path.join(TEMP_FILES, f"{filename}{submission['extension']}")
         file_metadata = dc_metadata
-        success = dspace.upload_file_to_item(bundle_uuid, filename, filepath, submission['extension'], file_metadata)
+        for file in files:
+            file['path'] = os.path.join(TEMP_FILES, f"{file['filename']}")
+            success = dspace.upload_file_to_item(bundle_uuid, file, file_metadata)
         #TODO APAGAR ARQUVIOS DA TEMP_FILES
     pass
 

@@ -98,33 +98,37 @@ class OJS:
             logger.error(f"Error separating submissions by status: {str(e)}")
             return {}
 
-    def get_submission_file_id_and_mimetype(self, submission_id):
+    def get_submission_file_ids_and_mimetypes(self, submission_id):
         try:
             url = self.OJSresturl + f'/submissions/{submission_id}/files'
             response = self.session.get(url)
-            file_id = response.json().get('items', [])[0].get('fileId', None) #TODO file_id as a list
-            mimetype = response.json().get('items', [])[0].get('mimetype', None) #TODO mimetype as a list
+            items = response.json().get('items', [])
+            id_mime = []
+            for item in items:
+                id_mime.append({'file_id':item.get('fileId', None),
+                 'mimetype':item.get('mimetype', None)})
             logger.success(f"File ID and mimetype for submission {submission_id} found!")
-            return file_id, mimetype
+            return id_mime
         except Exception as e:
             logger.error(f"Error fetching file ID and mimetype for submission {submission_id}: {str(e)}")
             return None, None
 
-    def get_submission_file_url(self, file_id, submission_id, stage_id=1):
+    def get_submission_file_url_and_name(self, file_id, submission_id, stage_id=1):
         try:
             url = self.OJSresturl + f'/submissions/{submission_id}/files/{file_id}?stageId={stage_id}'
             response = self.session.get(url)
             data = response.json()
-            return data.get('url', None)
+            return {'url':data.get('url', None),
+                 'name':data.get('name', None)}
         except Exception as e:
             logger.error(f"Error fetching file URL for file {file_id} in submission {submission_id}: {str(e)}")
             return None
 
-    def download_file(self, url, title, extension):
+    def download_file(self, url, title):
         try:
             response = self.session.post(url)
             if response.status_code == 200:
-                file = f'{title}{extension}'
+                file = f'{title}'
                 with open(os.path.join(TEMP_FILES, file), 'wb') as f:
                     f.write(response.content)
                 logger.success(f'File {title} downloaded successfully.')
