@@ -43,7 +43,6 @@ def ojs_flow():
                         report.subtitle_created['QUEUED'] = True
 
                     files = ojs.get_submission_file_ids_and_mimetypes(submission_id)
-                    #TODO iterar file_id e mimetype lista
                     for file in files:
                         file.update(ojs.get_submission_file_url_and_name(
                                                         file['file_id'], submission_id, stage_id=sub['stageId']))
