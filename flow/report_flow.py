@@ -29,47 +29,52 @@ def ojs_flow():
             publication_id = sub.get('id')
             submission_id = sub.get('submissionId')
             publication = ojs.get_publication(publication_id, submission_id)
-            categories = sub['categoryIds']
-            for cat in categories:
+            sub_categories = sub['categoryIds']
+            for cat in sub_categories:
                 cat_name = ojs.categories[cat]
                 if 'categoryNames' not in sub:
                     sub['categoryNames'] = [cat_name]
                 else:
                     sub['categoryNames'].append(cat_name)
             match status:
+
                 case 'QUEUED':
                     if not report.subtitle_created.get('QUEUED', False):
                         report.create_submissions_subtitle("Publicações em fila:")
                         report.subtitle_created['QUEUED'] = True
-
-                    files = ojs.get_submission_file_ids_and_mimetypes(submission_id)
-                    for file in files:
-                        file.update(ojs.get_submission_file_url_and_name(
-                                                        file['file_id'], submission_id, stage_id=sub['stageId']))
-                        file['name'] = file['name']['pt_BR']
-                        file['filename'] = format_filename(file['name'])
-                        file['extension'] = mimetypes.guess_extension(file['mimetype'])
-                        file['name'] = ojs.download_file(file['url'], file['filename'])
-                    metadata = collect_publication_info(publication, files)
-                    sub['metadata'] = metadata
-                    report.insert_submissions(f"{metadata['dc.title']}")
-                    dspace_flow(files, sub)
                     pass
+
                 case 'SCHEDULED':
                     if not report.subtitle_created.get('SCHEDULED', False):
                         report.create_submissions_subtitle("Publicações agendadas:")
                         report.subtitle_created['SCHEDULED'] = True
+                        pass
+
+                    files = ojs.get_galleys_files(sub)
+                    for file in files:
+                        file['name'] = file['name']['pt_BR']
+                        file['filename'] = format_filename(file['name'])
+                        file['extension'] = mimetypes.guess_extension(file['mimetype'])
+                        file['name'] = ojs.download_file(file['url'], file['filename'])
+
+                    metadata = collect_publication_info(publication, files)
+                    sub['metadata'] = metadata
+                    report.insert_submissions(f"{metadata['dc.title']}")
+                    #dspace_flow(files, sub)
                     pass
+
                 case 'PUBLISHED':
                     if not report.subtitle_created.get('PUBLISHED', False):
                         report.create_submissions_subtitle("Publicações Concluídas:")
                         report.subtitle_created['PUBLISHED'] = True
                     pass
+
                 case 'DECLINED':
                     if not report.subtitle_created.get('DECLINED', False):
                         report.create_submissions_subtitle("Publicações Concluídas:")
                         report.subtitle_created['DECLINED'] = True
                     pass
+
                 case _:
                     pass
 

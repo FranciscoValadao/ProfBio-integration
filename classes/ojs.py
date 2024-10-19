@@ -85,11 +85,11 @@ class OJS:
                     match pub.get('status', 0):
                         case 1:
                             status_dict['QUEUED'].append(pub)
-                        case 3:
+                        case 5:
                             status_dict['SCHEDULED'].append(pub)
                         case 4:
                             status_dict['PUBLISHED'].append(pub)
-                        case 5:
+                        case 3:
                             status_dict['DECLINED'].append(pub)
                         case _:
                             pass
@@ -146,6 +146,16 @@ class OJS:
             logger.error(f"Error downloading file from {url}: {str(e)}")
             return None
 
+    def get_galleys_files(self, submission):
+        """The galley is the final form of the article
+        – editing, copy edited, and laid out –
+        that is posted to the OJS site for reading
+        """
+        files = []
+        galleys = submission['galleys']
+        for gal in galleys:
+            files.append(gal['file'])
+        return files
 
     def get_publication(self, publication_id, submission_id):
         try:
@@ -177,6 +187,8 @@ class OJS:
         except Exception as e:
             logger.error(f"Error fetching categories IDs: {str(e)}")
             return {}
+
+
 
 if __name__ == '__main__':
     try:
