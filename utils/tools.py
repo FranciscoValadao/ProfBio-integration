@@ -3,6 +3,7 @@ import re
 import mimetypes
 from loguru import logger
 import os
+from datetime import datetime, timedelta
 
 def collect_authors(authors: list):
     authors_and_contributors = {'dc.creator': '', 'dc.contributor': ''}
@@ -30,6 +31,14 @@ def collect_authors(authors: list):
                         authors_and_contributors['dc.contributor'] += ', ' + name
     return authors_and_contributors
 
+def acquire_title(full_title: dict):
+    keys = full_title.keys()
+    for key in keys:
+        title = full_title.get(key, '')
+        if title:
+            return title
+    return title
+
 def collect_publication_info(publication_data: dict, files):
     """Function to collect dublincore metadata from the publication dictionary
 
@@ -41,7 +50,7 @@ def collect_publication_info(publication_data: dict, files):
 
     dublincore = {}
 
-    dublincore['dc.title'] = (publication_data.get('fullTitle', {})).get('pt_BR', '')
+    dublincore['dc.title'] = acquire_title((publication_data.get('fullTitle', {})))
     creator_publisher_contributors = collect_authors(publication_data.get('authors', []))
     dublincore.update(creator_publisher_contributors)
     dublincore['dc.subject'] = publication_data.get('keywords', {})
@@ -119,3 +128,68 @@ def delete_file(filepath):
             logger.warning(f"File '{filepath}' not found.")
     except Exception as e:
         logger.error(f"Error while deleting file: {e}")
+
+def conv_stage_id_to_name(stage_id: int):
+    match stage_id:
+        case 1:
+            stage_name = 'Submissão Inicial'
+        case 3:
+            stage_name = 'Aguardando avaliação'
+        case 4:
+            stage_name = 'Aguardando edição'
+        case 5:
+            stage_name = 'Aguardando agendamento para publicação'
+        case _:
+            stage_name = 'Estágio desconhecido'
+    return stage_name
+
+def adjust_datetime(datetime_str):
+    # Convert string to datetime object
+    dt = datetime.strptime(datetime_str, '%Y-%m-%d %H:%M:%S')
+    # Subtract three hours
+    adjusted_dt = dt - timedelta(hours=3)
+    # Convert back to string
+    adjusted_datetime_str = adjusted_dt.strftime('%d-%m-%Y %H:%M:%S')
+    return adjusted_datetime_str
+
+def break_text(text: str, max_length: int = 78):
+    words = text.split()
+    lines = []
+    line = ''
+    for word in words:
+        if len(line) + len(word) <= max_length:
+            line += word + ' '
+        else:
+            lines.append(line)
+            line = '    ' + word + ' '
+    lines.append(line)
+    return lines
+
+
+def build_report_text(sub:dict, status, metadata:dict):
+    match status:
+        case 'QUEUED':
+            first_line = f"- Titulo da publicação em fila: {metadata.get('dc.title', '')}"
+            report_txt = break_text(first_line)
+            report_txt += [  f"      Submetido em: {adjust_datetime(sub.get('dateSubmitted', ''))}",
+                            f"      Última ocorrência: {conv_stage_id_to_name(sub.get('stageId', 0))}",
+                            f"      Data da última ocorrência: {adjust_datetime(sub.get('dateLastActivity', ''))}"]
+        case 'SCHEDULED':
+            first_line = f"- Titulo da publicação agendada: {metadata.get('dc.title', '')}"
+            report_txt = break_text(first_line)
+            report_txt += [  f"      Submetido em: {adjust_datetime(sub.get('dateSubmitted', ''))}",
+                            f"      Última ocorrência: Agendado para publicação",
+                            f"      Data da última ocorrência: {adjust_datetime(sub.get('dateLastActivity', ''))}"]
+        case 'PUBLISHED':
+            first_line = f"- Titulo da publicação concluída: {metadata.get('dc.title', '')}"
+            report_txt = break_text(first_line)
+
+        case 'DECLINED':
+            first_line = f"- Titulo da publicação rejeitada: {metadata.get('dc.title', '')}"
+            report_txt = break_text(first_line)
+            report_txt += [  f"- Titulo da publicação rejeitada: {metadata.get('dc.title', '')}",
+                            f"      Submetido em: {adjust_datetime(sub.get('dateSubmitted', ''))}",
+                            f"      Última ocorrência: {conv_stage_id_to_name(sub.get('stageId', 0))}",
+                            f"      Data da última ocorrência: {adjust_datetime(sub.get('dateLastActivity', ''))}"]
+        case _: report_txt = []
+    return report_txt

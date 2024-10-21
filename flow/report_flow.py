@@ -1,6 +1,7 @@
 import os
 import sys
 from loguru import logger
+from datetime import datetime
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
 
 logger.add('logs.txt',
@@ -13,9 +14,10 @@ from classes.ojs import OJS
 from classes.dspace_app import Dspace
 from classes.reports import ReportPDF
 
-from utils.tools import collect_publication_info, format_filename, build_metadata, delete_file
+from utils.tools import collect_publication_info, format_filename, build_metadata, delete_file, conv_stage_id_to_name, build_report_text
 from utils.constants import TEMP_FILES
 import mimetypes
+
 
 
 def ojs_flow():
@@ -46,6 +48,9 @@ def ojs_flow():
                         report.create_submissions_subtitle("Publicações em fila:")
                         report.subtitle_created['QUEUED'] = True
                     #TODO Criar o texto do report para submissoes em fila
+                    metadata = collect_publication_info(publication, [])
+                    linelist = build_report_text(sub, status, metadata)
+                    report.insert_submissions(linelist)
                     pass
 
                 case 'SCHEDULED':
@@ -53,7 +58,6 @@ def ojs_flow():
                         report.create_submissions_subtitle("Publicações agendadas:")
                         report.subtitle_created['SCHEDULED'] = True
                         pass
-                    #TODO Criar o texto do report para submissoes agendadas
 
                     files = ojs.get_galleys_files(sub)
                     for file in files:
@@ -64,10 +68,13 @@ def ojs_flow():
 
                     metadata = collect_publication_info(publication, files)
                     sub['metadata'] = metadata
-                    report.insert_submissions(f"{metadata['dc.title']}")
-                    #TODO Caso o fluxo do dspace retorne positivo, criar tag na submissao no ojs indicando que o upload já foi feito
+
+                    linelist = build_report_text(sub, status, metadata)
+                    report.insert_submissions(linelist)
+
+                    #TODO Caso o fluxo do dspace retorne positivo, criar tag na submissao no ojs (talvez usar o urlRemote) indicando que o upload já foi feito
                     #TODO Verificar tag de submissao no ojs para evitar duplicidade de uploads
-                    dspace_flow(files, sub)
+                    #dspace_flow(files, sub)
                     pass
 
                 case 'PUBLISHED':
@@ -75,7 +82,8 @@ def ojs_flow():
                         report.create_submissions_subtitle("Publicações Concluídas:")
                         report.subtitle_created['PUBLISHED'] = True
                     pass
-                    #TODO Criar o texto do report para submissoes publicadas
+                    linelist = build_report_text(sub, status, metadata)
+                    report.insert_submissions(linelist)
 
 
                 case 'DECLINED':
@@ -83,7 +91,8 @@ def ojs_flow():
                         report.create_submissions_subtitle("Publicações Rejeitadas:")
                         report.subtitle_created['DECLINED'] = True
                     pass
-                    #TODO Criar o texto do report para submissoes rejeitadas
+                    linelist = build_report_text(sub, status, metadata)
+                    report.insert_submissions(linelist)
 
 
                 case _:

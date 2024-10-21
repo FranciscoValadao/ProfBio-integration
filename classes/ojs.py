@@ -82,14 +82,16 @@ class OJS:
             for item in self.submissions.get('items', []):
                 for pub in item.get('publications', []):
                     pub['stageId'] = item.get('stageId', 1)
-                    match pub.get('status', 0):
+                    pub['dateLastActivity'] = item.get('dateLastActivity', '')
+                    pub['dateSubmitted'] = item.get('dateSubmitted', '')
+                    match item.get('status', 0):
                         case 1:
                             status_dict['QUEUED'].append(pub)
                         case 5:
                             status_dict['SCHEDULED'].append(pub)
-                        case 4:
-                            status_dict['PUBLISHED'].append(pub)
                         case 3:
+                            status_dict['PUBLISHED'].append(pub)
+                        case 4:
                             status_dict['DECLINED'].append(pub)
                         case _:
                             pass
