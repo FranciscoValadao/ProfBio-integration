@@ -229,6 +229,7 @@ class Dspace:
         properties = {'name': file['name'], 'metadata': file_metadata, 'bundleName': 'ORIGINAL'}
         payload = {'properties': json.dumps(properties) + ';type=application/json'}
         try:
+            #TODO: prepare this upload for larger files
             response = requests.post(url, headers=headers, files=files, data=payload)
             response_json = response.json()
             logger.success(f'File {file["name"]} uploaded to bundle {bundle_uuid}.')
