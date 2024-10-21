@@ -19,10 +19,13 @@ import mimetypes
 
 
 def ojs_flow():
+    #TODO Adicionar tratamento de exceções
     report = ReportPDF()
-    report.create_title()
     ojs = OJS()
+
+    report.create_title()
     report.create_subtitle(len(ojs.submissions['items']))
+
     submission_status_dict = ojs.separate_submissions_by_status()
     for status, submissions in submission_status_dict.items():
         for sub in submissions:
@@ -42,6 +45,7 @@ def ojs_flow():
                     if not report.subtitle_created.get('QUEUED', False):
                         report.create_submissions_subtitle("Publicações em fila:")
                         report.subtitle_created['QUEUED'] = True
+                    #TODO Criar o texto do report para submissoes em fila
                     pass
 
                 case 'SCHEDULED':
@@ -49,6 +53,7 @@ def ojs_flow():
                         report.create_submissions_subtitle("Publicações agendadas:")
                         report.subtitle_created['SCHEDULED'] = True
                         pass
+                    #TODO Criar o texto do report para submissoes agendadas
 
                     files = ojs.get_galleys_files(sub)
                     for file in files:
@@ -60,7 +65,9 @@ def ojs_flow():
                     metadata = collect_publication_info(publication, files)
                     sub['metadata'] = metadata
                     report.insert_submissions(f"{metadata['dc.title']}")
-                    #dspace_flow(files, sub)
+                    #TODO Caso o fluxo do dspace retorne positivo, criar tag na submissao no ojs indicando que o upload já foi feito
+                    #TODO Verificar tag de submissao no ojs para evitar duplicidade de uploads
+                    dspace_flow(files, sub)
                     pass
 
                 case 'PUBLISHED':
@@ -68,12 +75,16 @@ def ojs_flow():
                         report.create_submissions_subtitle("Publicações Concluídas:")
                         report.subtitle_created['PUBLISHED'] = True
                     pass
+                    #TODO Criar o texto do report para submissoes publicadas
+
 
                 case 'DECLINED':
                     if not report.subtitle_created.get('DECLINED', False):
-                        report.create_submissions_subtitle("Publicações Concluídas:")
+                        report.create_submissions_subtitle("Publicações Rejeitadas:")
                         report.subtitle_created['DECLINED'] = True
                     pass
+                    #TODO Criar o texto do report para submissoes rejeitadas
+
 
                 case _:
                     pass
@@ -94,9 +105,12 @@ def dspace_flow(files, submission):
             file_metadata['dc.title'][0]['value'] = file['name']
             success = dspace.upload_file_to_item(bundle_uuid, file, file_metadata)
             delete_file(file['path'])
+            #TODO Tratar casos em que o upload falha
     except Exception as e:
         logger.error(f'Dspace flow error: {e}')
+        #TODO Raise erro para o fluxo principal
     pass
+    #TODO retornar o status do upload para o fluxo principal
 
 if __name__ == '__main__':
     ojs_flow()
