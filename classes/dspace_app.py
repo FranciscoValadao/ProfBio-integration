@@ -4,7 +4,7 @@ import os
 import sys
 import json
 from loguru import logger
-import mimetypes
+
 
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
@@ -213,23 +213,28 @@ class Dspace:
             logger.error(f'Failed to create bundle for item {item_uuid}. Error: {e}')
             return None
 
-    def upload_file_to_item(self, bundle_uuid, filename, filepath, extension, file_metadata={}):
+    def upload_file_to_item(self, bundle_uuid, file, file_metadata={}):
         url = f'{self.dspaceresturl}core/bundles/{bundle_uuid}/bitstreams'
-        file = (filename, open(f'{filepath}', 'rb'), file_metadata['dc.format'])
+        file_upload = (
+            file['name'],
+            open(f"{file['path']}", 'rb'),
+            file['mimetype'])
         headers = self.headers
-        headers.pop('Accept')
-        headers.pop('Content-Type')
+        if headers.get('Accept', None):
+            headers.pop('Accept')
+        if headers.get('Content-Type', None):
+            headers.pop('Content-Type')
         headers.update({'Content-Encoding': 'gzip', 'User-Agent': self.USER_AGENT})
-        files = {'file': file}
-        properties = {'name': filename, 'metadata': file_metadata, 'bundleName': 'ORIGINAL'}
+        files = {'file': file_upload}
+        properties = {'name': file['name'], 'metadata': file_metadata, 'bundleName': 'ORIGINAL'}
         payload = {'properties': json.dumps(properties) + ';type=application/json'}
         try:
             response = requests.post(url, headers=headers, files=files, data=payload)
             response_json = response.json()
-            logger.success(f'File {filename} uploaded to bundle {bundle_uuid}.')
+            logger.success(f'File {file["name"]} uploaded to bundle {bundle_uuid}.')
             return response_json
         except Exception as e:
-            logger.error(f'Failed to upload file {filename} to bundle {bundle_uuid}. Error: {e}')
+            logger.error(f'Failed to upload file {file["name"]} to bundle {bundle_uuid}. Error: {e}')
             return None
 
     def get_categorys_uuids(self, categories):
