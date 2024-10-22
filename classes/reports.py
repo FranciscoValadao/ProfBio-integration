@@ -3,8 +3,8 @@ import sys
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
 
-from constants.paths import LEFT_LOGO_PATH, RIGHT_LOGO_PATH
-from utils.constants import LOGS_LEVEL
+from constants.constants import LEFT_LOGO_PATH, RIGHT_LOGO_PATH
+from constants.constants import LOGS_LEVEL
 
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
@@ -111,26 +111,3 @@ class ReportPDF:
             logger.success(f"PDF saved: {self.pdf_name}")
         except Exception as e:
             logger.error(f"Failed to save PDF: {e}")
-
-# Sample data
-title_example = "Um grande exemplo de como ficará o relatório"
-stage_example = "Edição"
-
-queued_submission = [   f"- Titulo da publicação em fila: {title_example}",
-                        f"      Ultimo estágio: {stage_example}",
-                        f"      Data da última ocorrência: {datetime.now().strftime('%d/%m/%Y')}"]
-
-scheduled_submission = f"Titulo da publicação agendada: {title_example},"
-
-# Creating the report
-try:
-    logger.info("Creating report.")
-    report = ReportPDF()
-    report.create_title()
-    report.create_submissions_subtitle("Publicações em fila:")
-    for line in queued_submission:
-        report.insert_submissions([line])
-    report.save_pdf()
-    logger.info("Report generation completed.")
-except Exception as e:
-    logger.error("An error occurred during report generation.")
