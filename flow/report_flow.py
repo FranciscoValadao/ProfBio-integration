@@ -74,7 +74,7 @@ def ojs_flow():
 
                     #TODO Caso o fluxo do dspace retorne positivo, criar tag na submissao no ojs (talvez usar o urlRemote) indicando que o upload já foi feito
                     #TODO Verificar tag de submissao no ojs para evitar duplicidade de uploads
-                    dspace_flow(files, sub)
+                    # dspace_flow(files, sub) #TODO receber o status do upload
                     pass
 
                 case 'PUBLISHED':
@@ -101,6 +101,7 @@ def ojs_flow():
     report.save_pdf()
 
 def dspace_flow(files, submission):
+    logger.info('Dspace flow initiated')
     dspace = Dspace()
     dc_metadata = build_metadata(submission['metadata'])
     try:
@@ -110,16 +111,27 @@ def dspace_flow(files, submission):
             bundle_uuid = dspace.create_bundle(item_id, 'ORIGINAL')
             file_metadata = dc_metadata
         for file in files:
+            logger.debug(f'Managing file {file['name']}')
             file['path'] = os.path.join(TEMP_FILES, f"{file['name']}")
             file_metadata['dc.title'][0]['value'] = file['name']
-            success = dspace.upload_file_to_item(bundle_uuid, file, file_metadata)
-            delete_file(file['path'])
+            try:
+                success = dspace.upload_file_to_item(bundle_uuid, file, file_metadata)
+                delete_file(file['path'])
+                logger.success(f'File uploaded.')
+            except Exception as e:
+                publication_id = submission.get('id')
+                submission_id = submission.get('submissionId')
+                logger.error(f"""Manage file error: {e}\n
+                             Publication: {publication_id}\n
+                             Submission: {submission_id}""")
+
             #TODO Tratar casos em que o upload falha
     except Exception as e:
         logger.error(f'Dspace flow error: {e}')
-        #TODO Raise erro para o fluxo principal
+        raise e
     pass
     #TODO retornar o status do upload para o fluxo principal
+    return success
 
 if __name__ == '__main__':
     ojs_flow()
