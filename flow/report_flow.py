@@ -21,87 +21,108 @@ logger.add('logs.txt',
 
 
 def ojs_flow():
-    #TODO Adicionar tratamento de exceções
-    report = ReportPDF()
-    ojs = OJS()
+    try:
+        logger.info('OJS flow init')
+        report = ReportPDF()
+        ojs = OJS()
 
-    report.create_title()
-    report.create_subtitle(len(ojs.submissions['items']))
+        report.create_title()
+        report.create_subtitle(len(ojs.submissions['items']))
 
-    submission_status_dict = ojs.separate_submissions_by_status()
-    for status, submissions in submission_status_dict.items():
-        for sub in submissions:
-            publication_id = sub.get('id')
-            submission_id = sub.get('submissionId')
-            publication = ojs.get_publication(publication_id, submission_id)
-            sub_categories = sub['categoryIds']
-            for cat in sub_categories:
-                cat_name = ojs.categories[cat]
-                if 'categoryNames' not in sub:
-                    sub['categoryNames'] = [cat_name]
-                else:
-                    sub['categoryNames'].append(cat_name)
-            match status:
+        submission_status_dict = ojs.separate_submissions_by_status()
+        for status, submissions in submission_status_dict.items():
+            for sub in submissions:
+                try:
+                    publication_id = sub.get('id')
+                    submission_id = sub.get('submissionId')
+                    publication = ojs.get_publication(publication_id, submission_id)
+                    sub_categories = sub['categoryIds']
+                    for cat in sub_categories:
+                        try:
+                            cat_name = ojs.categories[cat]
+                            if 'categoryNames' not in sub:
+                                sub['categoryNames'] = [cat_name]
+                            else:
+                                sub['categoryNames'].append(cat_name)
+                        except KeyError as e:
+                            logger.error(f"categoryName error: {e}")
+                            continue
 
-                case 'QUEUED':
-                    if not report.subtitle_created.get('QUEUED', False):
-                        report.create_submissions_subtitle("Publicações em fila:")
-                        report.subtitle_created['QUEUED'] = True
-                    #TODO Criar o texto do report para submissoes em fila
-                    metadata = collect_publication_info(publication, [])
-                    linelist = build_report_text(sub, status, metadata)
-                    report.insert_submissions(linelist)
-                    pass
+                    match status:
+                        case 'QUEUED':
+                            try:
+                                if not report.subtitle_created.get('QUEUED', False):
+                                    report.create_submissions_subtitle("Publicações em fila:")
+                                    report.subtitle_created['QUEUED'] = True
+                                metadata = collect_publication_info(publication, [])
+                                linelist = build_report_text(sub, status, metadata)
+                                report.insert_submissions(linelist)
+                            except Exception as e:
+                                logger.error(f"Failed to process QUEUED submissions: {e}")
+                            pass
 
-                case 'SCHEDULED':
-                    if not report.subtitle_created.get('SCHEDULED', False):
-                        report.create_submissions_subtitle("Publicações agendadas:")
-                        report.subtitle_created['SCHEDULED'] = True
-                        pass
+                        case 'SCHEDULED':
+                            try:
+                                if not report.subtitle_created.get('SCHEDULED', False):
+                                    report.create_submissions_subtitle("Publicações agendadas:")
+                                    report.subtitle_created['SCHEDULED'] = True
 
-                    files = ojs.get_galleys_files(sub)
-                    for file in files:
-                        file['name'] = file['name']['pt_BR']
-                        file['filename'] = format_filename(file['name'])
-                        file['extension'] = mimetypes.guess_extension(file['mimetype'])
-                        file['name'] = ojs.download_file(file['url'], file['filename'])
+                                files = ojs.get_galleys_files(sub)
+                                for file in files:
+                                    file['name'] = file['name']['pt_BR']
+                                    file['filename'] = format_filename(file['name'])
+                                    file['extension'] = mimetypes.guess_extension(file['mimetype'])
+                                    file['name'] = ojs.download_file(file['url'], file['filename'])
 
-                    metadata = collect_publication_info(publication, files)
-                    sub['metadata'] = metadata
+                                metadata = collect_publication_info(publication, files)
+                                sub['metadata'] = metadata
 
-                    linelist = build_report_text(sub, status, metadata)
-                    report.insert_submissions(linelist)
+                                linelist = build_report_text(sub, status, metadata)
+                                report.insert_submissions(linelist)
 
-                    #TODO Caso o fluxo do dspace retorne positivo, criar tag na submissao no ojs (talvez usar o urlRemote) indicando que o upload já foi feito
-                    #TODO Verificar tag de submissao no ojs para evitar duplicidade de uploads
-                    # dspace_flow(files, sub) #TODO receber o status do upload
-                    pass
+                                #TODO Caso o fluxo do dspace retorne positivo, criar tag na submissao no ojs (talvez usar o urlRemote) indicando que o upload já foi feito
+                                #TODO Verificar tag de submissao no ojs para evitar duplicidade de uploads
+                                # dspace_flow(files, sub) #TODO receber o status do upload
+                            except Exception as e:
+                                logger.error(f"Failed to process SCHEDULED submissions: {e}")
+                            pass
 
-                case 'PUBLISHED':
-                    if not report.subtitle_created.get('PUBLISHED', False):
-                        report.create_submissions_subtitle("Publicações Concluídas:")
-                        report.subtitle_created['PUBLISHED'] = True
-                    pass
-                    linelist = build_report_text(sub, status, metadata)
-                    report.insert_submissions(linelist)
+                        case 'PUBLISHED':
+                            try:
+                                if not report.subtitle_created.get('PUBLISHED', False):
+                                    report.create_submissions_subtitle("Publicações Concluídas:")
+                                    report.subtitle_created['PUBLISHED'] = True
+                                linelist = build_report_text(sub, status, metadata)
+                                report.insert_submissions(linelist)
+                            except Exception as e:
+                                logger.error(f"Failed to process PUBLISHED submissions: {e}")
+                            pass
 
+                        case 'DECLINED':
+                            try:
+                                if not report.subtitle_created.get('DECLINED', False):
+                                    report.create_submissions_subtitle("Publicações Rejeitadas:")
+                                    report.subtitle_created['DECLINED'] = True
+                                linelist = build_report_text(sub, status, metadata)
+                                report.insert_submissions(linelist)
+                            except Exception as e:
+                                logger.error(f"Failed to process DECLINED submissions: {e}")
+                            pass
 
-                case 'DECLINED':
-                    if not report.subtitle_created.get('DECLINED', False):
-                        report.create_submissions_subtitle("Publicações Rejeitadas:")
-                        report.subtitle_created['DECLINED'] = True
-                    pass
-                    linelist = build_report_text(sub, status, metadata)
-                    report.insert_submissions(linelist)
+                        case _:
+                            pass
 
+                except Exception as e:
+                    logger.error(f"Failed to process submission {sub.get('submissionId')}: {e}")
+                    continue
 
-                case _:
-                    pass
+        report.save_pdf()
 
-    report.save_pdf()
+    except Exception as e:
+        logger.error(f"General erros OJS Flow: {e}")
 
 def dspace_flow(files, submission):
-    logger.info('Dspace flow initiated')
+    logger.info('Dspace flow init')
     dspace = Dspace()
     dc_metadata = build_metadata(submission['metadata'])
     try:
