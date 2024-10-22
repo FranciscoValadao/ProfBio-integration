@@ -2,22 +2,22 @@ import os
 import sys
 from loguru import logger
 from datetime import datetime
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
 
-logger.add('logs.txt',
-           level='WARNING',
-           mode='a',
-           rotation='5 MB'
-           )
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
 
 from classes.ojs import OJS
 from classes.dspace_app import Dspace
 from classes.reports import ReportPDF
 
 from utils.tools import collect_publication_info, format_filename, build_metadata, delete_file, conv_stage_id_to_name, build_report_text
-from utils.constants import TEMP_FILES
+from utils.constants import TEMP_FILES, LOGS_LEVEL
 import mimetypes
 
+logger.add('logs.txt',
+           level=LOGS_LEVEL,
+           mode='a',
+           rotation='5 MB'
+           )
 
 
 def ojs_flow():
@@ -74,7 +74,7 @@ def ojs_flow():
 
                     #TODO Caso o fluxo do dspace retorne positivo, criar tag na submissao no ojs (talvez usar o urlRemote) indicando que o upload já foi feito
                     #TODO Verificar tag de submissao no ojs para evitar duplicidade de uploads
-                    #dspace_flow(files, sub)
+                    dspace_flow(files, sub)
                     pass
 
                 case 'PUBLISHED':

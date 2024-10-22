@@ -4,20 +4,19 @@ import os
 import sys
 import json
 from loguru import logger
-
-
+from utils.constants import LOGS_LEVEL
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
 
 from utils.constants import TEMP_FILES
+load_dotenv()
 
 logger.add('logs.txt',
-           level='WARNING',
+           level=LOGS_LEVEL,
            mode='a',
            rotation='5 MB'
            )
 
-load_dotenv()
 
 class Dspace:
     def __init__(self):
