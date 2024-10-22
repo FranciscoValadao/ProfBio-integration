@@ -123,7 +123,8 @@ def delete_file(filepath):
     try:
         if os.path.exists(filepath):
             os.remove(filepath)
-            logger.info(f"File '{filepath}' deleted.")
+            filename = filepath.split('\\')[-1]
+            logger.info(f"File '{filename}' deleted.")
         else:
             logger.warning(f"File '{filepath}' not found.")
     except Exception as e:
