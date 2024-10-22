@@ -1,0 +1,268 @@
+{
+    "itemsMax": 0,
+    "items": [
+        {
+            "_href": "string",
+            "contextId": 0,
+            "currentPublicationId": 0,
+            "dateLastActivity": "string",
+            "dateSubmitted": "string",
+            "id": 0,
+            "lastModified": "string",
+            "locale": "string",
+            "publications": [
+                {
+                    "_href": "http://example.com",
+                    "abstract": {
+                        "en": "Filename",
+                        "fr_CA": "Nom de fichier"
+                    },
+                    "accessStatus": 0,
+                    "authors": [
+                        {
+                            "affiliation": {
+                                "en": "Filename",
+                                "fr_CA": "Nom de fichier"
+                            },
+                            "biography": {
+                                "en": "Filename",
+                                "fr_CA": "Nom de fichier"
+                            },
+                            "country": "string",
+                            "email": "string",
+                            "familyName": {
+                                "en": "Filename",
+                                "fr_CA": "Nom de fichier"
+                            },
+                            "fullName": "string",
+                            "givenName": {
+                                "en": "Filename",
+                                "fr_CA": "Nom de fichier"
+                            },
+                            "id": 0,
+                            "includeInBrowse": true,
+                            "locale": "string",
+                            "orcid": "string",
+                            "preferredPublicName": {
+                                "en": "Filename",
+                                "fr_CA": "Nom de fichier"
+                            },
+                            "publicationId": 0,
+                            "seq": 0,
+                            "url": "string",
+                            "userGroupId": 0,
+                            "userGroupName": "string"
+                        }
+                    ],
+                    "authorsString": "string",
+                    "authorsStringIncludeInBrowse": "string",
+                    "authorsStringShort": "string",
+                    "categoryIds": [
+                        0
+                    ],
+                    "citations": [
+                        "string"
+                    ],
+                    "citationsRaw": "string",
+                    "copyrightHolder": {
+                        "en": "Filename",
+                        "fr_CA": "Nom de fichier"
+                    },
+                    "copyrightYear": 0,
+                    "coverImage": {
+                        "type": null,
+                        "properties": null,
+                        "en": {
+                            "dateUploaded": "string",
+                            "uploadName": "string",
+                            "altText": "string"
+                        },
+                        "fr_CA": {
+                            "dateUploaded": "string",
+                            "uploadName": "string",
+                            "altText": "string"
+                        }
+                    },
+                    "coverage": {
+                        "en": "Filename",
+                        "fr_CA": "Nom de fichier"
+                    },
+                    "dataAvailability": {
+                        "en": "Filename",
+                        "fr_CA": "Nom de fichier"
+                    },
+                    "datePublished": "string",
+                    "disciplines": [
+                        "string"
+                    ],
+                    "doiObject": {
+                        "contextId": 0,
+                        "doi": "string",
+                        "id": 0,
+                        "registrationAgency": "string",
+                        "resolvingUrl": "string",
+                        "status": 1
+                    },
+                    "fullTitle": {
+                        "en": "Filename",
+                        "fr_CA": "Nom de fichier"
+                    },
+                    "galleys": [
+                        {
+                            "doiObject": {
+                                "contextId": 0,
+                                "doi": "string",
+                                "id": 0,
+                                "registrationAgency": "string",
+                                "resolvingUrl": "string",
+                                "status": 1
+                            },
+                            "file": {
+                                "_href": "http://example.com",
+                                "assocId": 0,
+                                "assocType": 515,
+                                "caption": "string",
+                                "copyrightOwner": "string",
+                                "createdAt": "string",
+                                "creator": {
+                                    "en": "Filename",
+                                    "fr_CA": "Nom de fichier"
+                                },
+                                "credit": "string",
+                                "dateCreated": "string",
+                                "dependentFiles": [
+                                    {}
+                                ],
+                                "description": {
+                                    "en": "Filename",
+                                    "fr_CA": "Nom de fichier"
+                                },
+                                "documentType": "string",
+                                "fileId": 0,
+                                "fileStage": 2,
+                                "genreId": 0,
+                                "genreIsDependent": true,
+                                "genreIsSupplementary": true,
+                                "genreName": "string",
+                                "id": 0,
+                                "language": "string",
+                                "locale": "string",
+                                "mimetype": "string",
+                                "name": {
+                                    "en": "Filename",
+                                    "fr_CA": "Nom de fichier"
+                                },
+                                "path": "string",
+                                "publisher": {
+                                    "en": "Filename",
+                                    "fr_CA": "Nom de fichier"
+                                },
+                                "revisions": [
+                                    {
+                                        "documentType": null,
+                                        "fileId": null,
+                                        "mimetype": null,
+                                        "path": null,
+                                        "url": null
+                                    }
+                                ],
+                                "source": {
+                                    "en": "Filename",
+                                    "fr_CA": "Nom de fichier"
+                                },
+                                "sourceSubmissionFileId": 0,
+                                "sponsor": {
+                                    "en": "Filename",
+                                    "fr_CA": "Nom de fichier"
+                                },
+                                "subject": {
+                                    "en": "Filename",
+                                    "fr_CA": "Nom de fichier"
+                                },
+                                "submissionId": 0,
+                                "terms": "string",
+                                "updatedAt": "string",
+                                "uploaderUserId": 0,
+                                "uploaderUserName": "string",
+                                "url": "string",
+                                "viewable": true
+                            },
+                            "id": 0,
+                            "isApproved": true,
+                            "label": "string",
+                            "locale": "string",
+                            "pub-id::publisher-id": "string",
+                            "publicationId": 0,
+                            "seq": 0,
+                            "submissionFileId": 0,
+                            "urlPath": "string",
+                            "urlPublished": "string",
+                            "urlRemote": "string"
+                        }
+                    ],
+                    "hideAuthor": false,
+                    "id": 0,
+                    "issueId": 0,
+                    "keywords": [
+                        "string"
+                    ],
+                    "languages": [
+                        "string"
+                    ],
+                    "lastModified": "string",
+                    "licenseUrl": "string",
+                    "locale": "string",
+                    "pages": "string",
+                    "prefix": {
+                        "en": "Filename",
+                        "fr_CA": "Nom de fichier"
+                    },
+                    "primaryContactId": 0,
+                    "pub-id::publisher-id": "string",
+                    "rights": {
+                        "en": "Filename",
+                        "fr_CA": "Nom de fichier"
+                    },
+                    "sectionId": 0,
+                    "seq": 0,
+                    "source": {
+                        "en": "Filename",
+                        "fr_CA": "Nom de fichier"
+                    },
+                    "status": 1,
+                    "subjects": [
+                        "string"
+                    ],
+                    "submissionId": 0,
+                    "subtitle": {
+                        "en": "Filename",
+                        "fr_CA": "Nom de fichier"
+                    },
+                    "supportingAgencies": [
+                        "string"
+                    ],
+                    "title": {
+                        "en": "Filename",
+                        "fr_CA": "Nom de fichier"
+                    },
+                    "type": {
+                        "en": "Filename",
+                        "fr_CA": "Nom de fichier"
+                    },
+                    "urlPath": "string",
+                    "urlPublished": "string",
+                    "version": 0
+                }
+            ],
+            "stageId": 1,
+            "status": 1,
+            "statusLabel": "string",
+            "submissionProgress": "",
+            "urlAuthorWorkflow": "string",
+            "urlEditorialWorkflow": "string",
+            "urlPublished": "string",
+            "urlSubmissionWizard": "string",
+            "urlWorkflow": "string"
+        }
+    ]
+}
