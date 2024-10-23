@@ -2,8 +2,9 @@ import os
 import re
 import mimetypes
 from loguru import logger
-import os
 from datetime import datetime, timedelta
+from classes.sub_manager import SubmissionManager
+from constants.constants import TEMP_FILES
 
 def collect_authors(authors: list):
     authors_and_contributors = {'dc.creator': '', 'dc.contributor': ''}
@@ -194,3 +195,40 @@ def build_report_text(sub:dict, status, metadata:dict):
                             f"      Data da última ocorrência: {adjust_datetime(sub.get('dateLastActivity', ''))}"]
         case _: report_txt = []
     return report_txt
+
+def check_if_has_been_uploaded(submission_id: int, files:list, last_updated:str):
+    manager = SubmissionManager()
+    data = manager.get_submission(submission_id)
+    if data:
+        filenames = data.get('Filenames', [])
+        if filenames == [file['filename'] for file in files]:
+            file_ids = data.get('FileIds', [])
+            if file_ids == [file['fileId'] for file in files]:
+                if last_updated == data.get('LastUpdated', ''):
+                    return True
+    return False
+
+def register_uploaded_submission(submission_id: int, files:list, last_updated:str):
+    manager = SubmissionManager()
+    filenames = [file['filename'] for file in files]
+    file_ids = [file['fileId'] for file in files]
+    if manager.already_uploaded(submission_id):
+        manager.edit_submission(submission_id, file_ids, filenames, last_updated)
+    else:
+        manager.add_submission(submission_id, file_ids, filenames, last_updated)
+
+def clear_temp_files():
+    for file in os.listdir(TEMP_FILES):
+        delete_file(os.path.join(TEMP_FILES, file))
+
+def maintain_only_scheduled_subs_in_registry(submission_status_dict: dict):
+    manager = SubmissionManager()
+    scheduled_subs = submission_status_dict.get('SCHEDULED', None)
+    scheduled_subs_ids = [str(sub.get('submissionId')) for sub in scheduled_subs]
+    registered_subs_ids = [sub_id for sub_id in manager.data.keys()]
+    if scheduled_subs:
+        for reg in registered_subs_ids:
+            if reg not in scheduled_subs_ids:
+                manager.remove_submission(reg)
+
+

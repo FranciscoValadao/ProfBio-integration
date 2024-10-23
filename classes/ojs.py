@@ -8,7 +8,7 @@ from loguru import logger
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
 
-from utils.constants import TEMP_FILES, LOGS_LEVEL
+from constants.constants import TEMP_FILES, LOGS_LEVEL
 
 logger.add('logs.txt',
            level=LOGS_LEVEL,
