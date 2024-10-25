@@ -1,12 +1,15 @@
 import streamlit as st
 import dotenv
 import os
+from utils.front import generate_frontend_backgrounds
 dotenv_file = dotenv.find_dotenv()
 dotenv.load_dotenv(dotenv_file)
 
 st.set_page_config(page_title='Configurações', page_icon=':gear:')
-st.header('Configurações e Acesso')
+page_img_background =  generate_frontend_backgrounds()
+st.markdown(page_img_background, unsafe_allow_html=True)
 
+st.header('Configurações e Acesso')
 creds = {}
 st.write('Aqui você pode configurar o acesso ao Streamlit Debugger e outras configurações.')
 col1, col2 = st.columns(2)
