@@ -33,6 +33,7 @@ def ojs_flow():
 
 
         submission_status_dict = ojs.separate_submissions_by_status()
+        tool.save_this_run(submission_status_dict)
         tool.maintain_only_scheduled_subs_in_registry(submission_status_dict)
 
         for status, submissions in submission_status_dict.items():

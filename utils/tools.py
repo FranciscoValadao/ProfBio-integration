@@ -3,7 +3,7 @@ import re
 import mimetypes
 from loguru import logger
 from datetime import datetime, timedelta
-from classes.sub_manager import SubmissionManager
+from classes.sub_manager import SubmissionManager, RegisterRun
 from constants.constants import TEMP_FILES
 
 def collect_authors(authors: list):
@@ -230,5 +230,12 @@ def maintain_only_scheduled_subs_in_registry(submission_status_dict: dict):
         for reg in registered_subs_ids:
             if reg not in scheduled_subs_ids:
                 manager.remove_submission(reg)
+
+def save_this_run(submission_status_dict: dict):
+    saver = RegisterRun()
+    for status, submissions in submission_status_dict.items():
+        saver.edit_a_status(status, len(submissions))
+    saver.set_new_date((datetime.now()- timedelta(hours=3)).strftime('%d-%m-%Y %H:%M:%S'))
+
 
 
