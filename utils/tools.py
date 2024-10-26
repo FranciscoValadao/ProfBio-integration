@@ -237,5 +237,11 @@ def save_this_run(submission_status_dict: dict):
         saver.edit_a_status(status, len(submissions))
     saver.set_new_date((datetime.now()- timedelta(hours=3)).strftime('%d-%m-%Y %H:%M:%S'))
 
-
+def submissions_to_percentual(total_subs: int):
+    """ Returns how much a submissions should add to the percentual of the progress bar """
+    try:
+        perc = 80 / total_subs
+    except:
+        perc = 1
+    return perc
 

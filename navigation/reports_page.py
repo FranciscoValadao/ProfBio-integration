@@ -19,7 +19,7 @@ st.dataframe(last_run_status, hide_index=True)
 
 st.markdown('### Fluxo De Integração')
 st.info("""Ao clicar no botão abaixo, o fluxo de integração será iniciado, e seguirá os seguintes passos:\n
-        
+
         Passo 1: Coletar todas as submissões do OJS e separá-las por status
     Passo 2: Coletar e organizar os metadados de cada submissão
     Passo 3: Enviar as submissões para o Dspace
@@ -27,9 +27,8 @@ st.info("""Ao clicar no botão abaixo, o fluxo de integração será iniciado, e
         """)
 if st.button('Iniciar Fluxo'):
     relat_name = None
-    st.write('Fluxo iniciado...')
     with st.spinner('Aguarde...'):
-        relat_name = flow.ojs_flow()
+        relat_name = flow.ojs_flow(streamlit=True)
         if relat_name:
             st.success('Fluxo concluído com sucesso!')
             st.download_button('Baixar Relatório', 'reports/relat_name')

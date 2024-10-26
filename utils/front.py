@@ -1,8 +1,11 @@
 import base64
+import streamlit as st
+
 def get_img_as_base64(img_path):
     with open(img_path, 'rb') as f:
         img = f.read()
     return base64.b64encode(img).decode()
+
 
 def generate_frontend_backgrounds():
     side_bg = get_img_as_base64('constants/static/background.jpg')
@@ -52,3 +55,12 @@ def generate_frontend_backgrounds():
     </style>
     """
     return page_img_background
+
+def progress_bar(streamlit_call=False, progress=None, value=0):
+    if not streamlit_call:
+        pass
+    elif streamlit_call and value == 0:
+        progress = st.progress(value)
+    elif streamlit_call and value != 0:
+        progress.progress(value)
+    return progress
