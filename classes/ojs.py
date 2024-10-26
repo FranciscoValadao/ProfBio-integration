@@ -19,7 +19,25 @@ logger.add('logs.txt',
 load_dotenv()
 
 class OJS:
+    """
+    A class to interact with the OJS (Open Journal Systems) API.
+
+    Attributes:
+        OJSresturl (str): The base URL for the OJS REST API.
+        username (str): The username for OJS authentication.
+        password (str): The password for OJS authentication.
+        auth (str): The authorization key for OJS API.
+        session (requests.Session): The session object for making HTTP requests.
+        csrf (str): The CSRF token for OJS.
+        ssid (str): The session ID for OJS.
+        submissions (dict): The submissions data from OJS.
+        categories (dict): The category IDs and names from OJS.
+    """
+
     def __init__(self):
+        """
+        Initializes the OJS class and sets up the session, CSRF token, session ID, submissions, and categories.
+        """
         logger.debug("Initializing OJS class.")
         self.OJSresturl = os.getenv('OJS')
         self.username = os.getenv('OJS_user')
@@ -38,6 +56,12 @@ class OJS:
             raise
 
     def get_csrf(self):
+        """
+        Fetches the CSRF token from the OJS login page.
+
+        Returns:
+            str: The CSRF token.
+        """
         try:
             response = self.session.get('https://submissaorepositorio-hml.profbio.ufmg.br/index/login')
             texto = response.text
@@ -49,6 +73,12 @@ class OJS:
             return None
 
     def get_ssid(self):
+        """
+        Fetches the session ID (SSID) by logging into OJS.
+
+        Returns:
+            str: The session ID.
+        """
         try:
             payload = {
                 'csrfToken': self.csrf,
@@ -65,6 +95,12 @@ class OJS:
             return None
 
     def get_submissions(self):
+        """
+        Fetches the submissions from the OJS API.
+
+        Returns:
+            dict: The submissions data.
+        """
         logger.debug("Fetching submissions.")
         try:
             url = self.OJSresturl + '/submissions'
@@ -77,6 +113,12 @@ class OJS:
             return {}
 
     def separate_submissions_by_status(self):
+        """
+        Separates the submissions by their status.
+
+        Returns:
+            dict: A dictionary with submissions separated by status.
+        """
         try:
             status_dict = {'QUEUED': [], 'SCHEDULED': [], 'PUBLISHED': [], 'DECLINED': []}
             for item in self.submissions.get('items', []):
@@ -101,6 +143,15 @@ class OJS:
             return {}
 
     def get_submission_file_ids_and_mimetypes(self, submission_id):
+        """
+        Fetches the file IDs and mimetypes for a given submission.
+
+        Args:
+            submission_id (int): The ID of the submission.
+
+        Returns:
+            list: A list of dictionaries containing file IDs and mimetypes.
+        """
         try:
             url = self.OJSresturl + f'/submissions/{submission_id}/files'
             response = self.session.get(url)
@@ -108,8 +159,8 @@ class OJS:
             id_mime = []
             for item in items:
                 id_mime.append(
-                    {'file_id':item.get('fileId', None),
-                    'mimetype':item.get('mimetype', None)})
+                    {'file_id': item.get('fileId', None),
+                     'mimetype': item.get('mimetype', None)})
             logger.success(f"File ID and mimetype for submission {submission_id} found!")
             return id_mime
         except Exception as e:
@@ -117,17 +168,38 @@ class OJS:
             return None, None
 
     def get_submission_file_url_and_name(self, file_id, submission_id, stage_id=1):
+        """
+        Fetches the file URL and name for a given file ID and submission ID.
+
+        Args:
+            file_id (int): The ID of the file.
+            submission_id (int): The ID of the submission.
+            stage_id (int, optional): The stage ID. Defaults to 1.
+
+        Returns:
+            dict: A dictionary containing the file URL and name.
+        """
         try:
             url = self.OJSresturl + f'/submissions/{submission_id}/files/{file_id}?stageId={stage_id}'
             response = self.session.get(url)
             data = response.json()
-            return {'url':data.get('url', None),
-                 'name':data.get('name', None)}
+            return {'url': data.get('url', None),
+                    'name': data.get('name', None)}
         except Exception as e:
             logger.error(f"Error fetching file URL for file {file_id} in submission {submission_id}: {str(e)}")
             return None
 
     def download_file(self, url, title):
+        """
+        Downloads a file from a given URL and saves it with the specified title.
+
+        Args:
+            url (str): The URL of the file to download.
+            title (str): The title to save the file as.
+
+        Returns:
+            str: The path to the downloaded file.
+        """
         try:
             response = self.session.post(url)
             if response.status_code == 200:
@@ -149,9 +221,14 @@ class OJS:
             return None
 
     def get_galleys_files(self, submission):
-        """The galley is the final form of the article
-        – editing, copy edited, and laid out –
-        that is posted to the OJS site for reading
+        """
+        Fetches the galley files for a given submission.
+
+        Args:
+            submission (dict): The submission data.
+
+        Returns:
+            list: A list of galley files.
         """
         files = []
         galleys = submission['galleys']
@@ -160,6 +237,16 @@ class OJS:
         return files
 
     def get_publication(self, publication_id, submission_id):
+        """
+        Fetches the publication data for a given publication ID and submission ID.
+
+        Args:
+            publication_id (int): The ID of the publication.
+            submission_id (int): The ID of the submission.
+
+        Returns:
+            dict: The publication data.
+        """
         try:
             url = self.OJSresturl + f'/submissions/{submission_id}/publications/{publication_id}'
             response = self.session.get(url)
@@ -171,6 +258,12 @@ class OJS:
             return None
 
     def get_categories_ids(self):
+        """
+        Fetches the category IDs and names from OJS.
+
+        Returns:
+            dict: A dictionary with category IDs as keys and category names as values.
+        """
         try:
             url = 'https://submissaorepositorio-hml.profbio.ufmg.br/revista/$$$call$$$/grid/settings/category/category-category-grid/edit-category?'
             response = self.session.get(url)
@@ -189,7 +282,6 @@ class OJS:
         except Exception as e:
             logger.error(f"Error fetching categories IDs: {str(e)}")
             return {}
-
 
 
 if __name__ == '__main__':
