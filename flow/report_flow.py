@@ -137,6 +137,7 @@ def ojs_flow(streamlit=False):
                     continue
 
         report.save_pdf()
+        progress = front.progress_bar(streamlit, progress, 100)
 
     except Exception as e:
         logger.error(f"General erros OJS Flow: {e}")
