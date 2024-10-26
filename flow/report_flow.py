@@ -10,6 +10,7 @@ from classes.dspace_app import Dspace
 from classes.reports import ReportPDF
 
 import utils.tools as tool
+import utils.front as front
 from constants.constants import TEMP_FILES, LOGS_LEVEL
 import mimetypes
 
@@ -20,24 +21,33 @@ logger.add('logs.txt',
            )
 
 
-def ojs_flow():
+def ojs_flow(streamlit=False):
     try:
+        progress = front.progress_bar(streamlit, None, 0)
         tool.clear_temp_files()
         logger.info('OJS flow init')
         report = ReportPDF()
         ojs = OJS()
 
-
+        progress = front.progress_bar(streamlit, progress, 10)
+        actual_perc = 10
         report.create_title()
         report.create_subtitle(len(ojs.submissions['items']))
 
 
         submission_status_dict = ojs.separate_submissions_by_status()
+        tool.save_this_run(submission_status_dict)
         tool.maintain_only_scheduled_subs_in_registry(submission_status_dict)
+
+        perc = tool.submissions_to_percentual(len(ojs.submissions['items']))
+
 
         for status, submissions in submission_status_dict.items():
             for sub in submissions:
                 try:
+                    actual_perc += perc
+                    progress = front.progress_bar(streamlit, progress, actual_perc)
+
                     publication_id = sub.get('id')
                     submission_id = sub.get('submissionId')
                     publication = ojs.get_publication(publication_id, submission_id)
@@ -162,6 +172,5 @@ def dspace_flow(files, submission):
         raise e
     return success
 
-
 if __name__ == '__main__':
-    ojs_flow()
+    pass

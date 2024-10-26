@@ -1,0 +1,9 @@
+{
+    "lastRun": "2021-01-01T00:00:00.000Z",
+    "status": {
+        "Em fila": 1,
+        "Agendadas": 1,
+        "Publicadas": 1,
+        "Rejeitadas" : 1
+    }
+}

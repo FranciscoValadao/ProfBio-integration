@@ -24,7 +24,7 @@ class ReportPDF:
         try:
             logger.info("Initializing ReportPDF class.")
             self.subtitle_created = {}
-            self.pdf_name = f"execution_report_{datetime.now().strftime('%d%m%Y_%H%M')}.pdf"
+            self.pdf_name = f"/reports/execution_report_{datetime.now().strftime('%d%m%Y_%H%M')}.pdf"
             self.canvas = canvas.Canvas(self.pdf_name, pagesize=A4)
             self.width, self.height = A4
             self.y_position = self.height - 50
