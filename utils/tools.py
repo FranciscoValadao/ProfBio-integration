@@ -359,8 +359,19 @@ def save_this_run(submission_status_dict: dict):
     """
     saver = RegisterRun()
     for status, submissions in submission_status_dict.items():
+        match status:
+            case 'QUEUED':
+                status = 'Em fila'
+            case 'SCHEDULED':
+                status = 'Agendadas'
+            case 'PUBLISHED':
+                status = 'Publicadas'
+            case 'DECLINED':
+                status = 'Rejeitadas'
+            case _:
+                pass
         saver.edit_a_status(status, len(submissions))
-    saver.set_new_date((datetime.now() - timedelta(hours=3)).strftime('%d-%m-%Y %H:%M:%S'))
+    saver.set_new_date((datetime.now()).strftime('%d-%m-%Y %H:%M:%S'))
 
 def submissions_to_percentual(total_subs: int) -> float:
     """
@@ -373,7 +384,7 @@ def submissions_to_percentual(total_subs: int) -> float:
         float: The percentage each submission should add to the progress bar.
     """
     try:
-        perc = 80 / total_subs
+        perc = round(80 / total_subs)
     except ZeroDivisionError:
         perc = 1
     return perc
