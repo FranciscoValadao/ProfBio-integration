@@ -84,6 +84,7 @@ def ojs_flow(streamlit=False):
 
                                 files = ojs.get_galleys_files(sub)
                                 for file in files:
+                                    # TODO: Desafixar o pt_BR e buscar pelas chaves de name
                                     file['name'] = file['name']['pt_BR']
                                     file['filename'] = tool.format_filename(file['name'])
                                     file['extension'] = mimetypes.guess_extension(file['mimetype'])
