@@ -2,6 +2,7 @@ import streamlit as st
 from utils.front import generate_frontend_backgrounds
 import flow.report_flow as flow
 from classes.sub_manager import RegisterRun
+import utils.tools as tool
 
 st.set_page_config(page_title='Acompanhamento de submissões', page_icon=':checkered_flag:')
 page_img_background =  generate_frontend_backgrounds()
@@ -28,7 +29,16 @@ st.info("""Ao clicar no botão abaixo, o fluxo de integração será iniciado, e
 if st.button('Iniciar Fluxo'):
     relat_name = None
     with st.spinner('Aguarde...'):
-        relat_name = flow.ojs_flow(streamlit=True)
-        if relat_name:
-            st.success('Fluxo concluído com sucesso!')
-            st.download_button('Baixar Relatório', 'reports/relat_name')
+        try:
+            report_name = flow.ojs_flow(streamlit=True)
+            if report_name:
+                # Read the PDF file
+                pdf_content = tool.get_file_content_as_bytes(report_name)
+                st.download_button(
+                    label="Download PDF Report",
+                    data=pdf_content,
+                    file_name=f"{report_name}.pdf",
+                    mime="application/pdf"
+                    )
+        except Exception as e:
+            st.error(f"Erro ao executar o fluxo")

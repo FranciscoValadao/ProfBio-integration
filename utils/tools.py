@@ -4,7 +4,7 @@ import mimetypes
 from loguru import logger
 from datetime import datetime, timedelta
 from classes.sub_manager import SubmissionManager, RegisterRun
-from constants.constants import TEMP_FILES
+from constants.constants import TEMP_FILES, LOGS_PATH
 
 def collect_authors(authors: list) -> dict:
     """
@@ -388,3 +388,7 @@ def submissions_to_percentual(total_subs: int) -> float:
     except ZeroDivisionError:
         perc = 1
     return perc
+
+def get_file_content_as_bytes(file_path):
+    with open(file_path, "rb") as file:
+        return file.read()

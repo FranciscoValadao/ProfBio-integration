@@ -1,6 +1,7 @@
 # ProfBio Integration
 
 Este é um sistema de integração entre o OJS (Open Journal Systems) e o DSpace, desenvolvido para o ProfBio. A aplicação permite visualizar o status das submissões no OJS e transferir submissões para o DSpace.
+
 ## Etiquetas
 
 [![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](https://choosealicense.com/licenses/mit/)
@@ -12,18 +13,16 @@ Este é um sistema de integração entre o OJS (Open Journal Systems) e o DSpace
 ![Static Badge](https://img.shields.io/badge/Mantained%20-%20No%20-%20red?style=flat)
 
 ## Funcionalidades
-
 - Visualização do status das submissões no OJS.
 - Transferência de submissões do OJS para o DSpace.
 - Geração de relatórios em PDF das submissões.
 - Manutenção de registros de submissões e execuções.
 
-
 ## Requisitos
-
 - Python 3.11+
 - Máquina ou container com acesso à rede
 - OJS e DSpace configurados com as credenciais de acesso.
+
 ## Instalação
 
 1. Clone o repositório:
@@ -56,7 +55,8 @@ Para executar a aplicação, use o seguinte comando:
 streamlit run app.py
 
 Gerando Relatórios
-Os relatórios em PDF são gerados automaticamente e salvos na pasta reports.
+O fluxo pode ser iniciado na rota [/](http://<URL>/reports_page).
+Os relatórios em PDF são gerados automaticamente e salvos na pasta reports, ficando acessiveis pela interface web.
 
 Limpeza de Arquivos Temporários
 Arquivos temporários sao excluídos automaticamente
@@ -70,10 +70,8 @@ Arquivos temporários sao excluídos automaticamente
     5. Abra um Pull Request.
 
 ## Licença
-
-Licença
 Este projeto está licenciado sob a licença MIT. Veja o arquivo LICENSE para mais detalhes.
-## Suporte
 
+## Suporte
 Para suporte, mande um email para farialotti@gmail.com
 

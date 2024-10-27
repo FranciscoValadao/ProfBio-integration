@@ -8,10 +8,10 @@ from constants.constants import LOGS_LEVEL
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
 
-from constants.constants import TEMP_FILES
+from constants.constants import TEMP_FILES, LOGS_PATH
 load_dotenv()
 
-logger.add('logs.txt',
+logger.add(LOGS_PATH,
            level=LOGS_LEVEL,
            mode='a',
            rotation='5 MB'

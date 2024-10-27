@@ -11,10 +11,10 @@ from classes.reports import ReportPDF
 
 import utils.tools as tool
 import utils.front as front
-from constants.constants import TEMP_FILES, LOGS_LEVEL
+from constants.constants import TEMP_FILES, LOGS_LEVEL, LOGS_PATH
 import mimetypes
 
-logger.add('logs.txt',
+logger.add(LOGS_PATH,
            level=LOGS_LEVEL,
            mode='a',
            rotation='5 MB'
@@ -136,8 +136,9 @@ def ojs_flow(streamlit=False):
                     logger.error(f"Failed to process submission {sub.get('submissionId')}: {e}")
                     continue
 
-        report.save_pdf()
+        report_name = report.save_pdf()
         progress = front.progress_bar(streamlit, progress, 100)
+        return report_name
 
     except Exception as e:
         logger.error(f"General erros OJS Flow: {e}")

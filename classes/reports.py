@@ -4,7 +4,7 @@ import sys
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
 
 from constants.constants import LEFT_LOGO_PATH, RIGHT_LOGO_PATH
-from constants.constants import LOGS_LEVEL
+from constants.constants import LOGS_LEVEL, LOGS_PATH
 
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
@@ -13,7 +13,7 @@ from reportlab.pdfbase import pdfmetrics
 from datetime import datetime
 from loguru import logger
 
-logger.add('logs.txt',
+logger.add(LOGS_PATH,
            level=LOGS_LEVEL,
            mode='a',
            rotation='5 MB'
@@ -155,5 +155,6 @@ class ReportPDF:
             self.canvas.save()
             print(f"Report saved as: {self.pdf_name}")
             logger.success(f"PDF saved: {self.pdf_name}")
+            return self.pdf_name
         except Exception as e:
             logger.error(f"Failed to save PDF: {e}")
