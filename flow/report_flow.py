@@ -84,8 +84,7 @@ def ojs_flow(streamlit=False):
 
                                 files = ojs.get_galleys_files(sub)
                                 for file in files:
-                                    # TODO: Desafixar o pt_BR e buscar pelas chaves de name
-                                    file['name'] = file['name']['pt_BR']
+                                    file['name'] = tool.acquire_title(file['name'])
                                     file['filename'] = tool.format_filename(file['name'])
                                     file['extension'] = mimetypes.guess_extension(file['mimetype'])
                                     file['name'] = ojs.download_file(file['url'], file['filename'])
@@ -175,4 +174,4 @@ def dspace_flow(files, submission):
     return success
 
 if __name__ == '__main__':
-    pass
+    ojs_flow()
