@@ -21,21 +21,14 @@ Este é um sistema de integração entre o OJS (Open Journal Systems) e o DSpace
 
 ## Requisitos
 
-- Python 3.8+
-- Bibliotecas Python:
-  - `requests`
-  - `dotenv`
-  - `loguru`
-  - `reportlab`
-  - `pandas`
-  - `beautifulsoup4`
+- Python 3.11+
+- Máquina ou container com acesso à rede
 - OJS e DSpace configurados com as credenciais de acesso.
 ## Instalação
 
 1. Clone o repositório:
 
-git clone https://github.com/seu-usuario/profbio-integration.git
-cd profbio-integration
+git clone https://github.com/FranciscoValadao/ProfBio-integration
 
 2. Crie um ambiente virtual e ative-o:
 
@@ -49,11 +42,11 @@ pip install -r requirements.txt
 4. Crie um arquivo .env na raiz do projeto e adicione as seguintes variáveis de ambiente:
 
 OJS=<URL do OJS>
-OJS_user=<Usuário do OJS>
+OJS_user=<Usuário de administração do OJS>
 OJS_pass=<Senha do OJS>
 OJS_key=<Chave de API do OJS>
 DSPACE=<URL do DSpace>
-DSPACE_user=<Usuário do DSpace>
+DSPACE_user=<Usuário de administração do DSpace>
 DSPACE_pass=<Senha do DSpace>
 
 ## Uso
@@ -67,6 +60,7 @@ Os relatórios em PDF são gerados automaticamente e salvos na pasta reports.
 
 Limpeza de Arquivos Temporários
 Arquivos temporários sao excluídos automaticamente
+
 ## Contribuindo
 
     1. Faça um fork do projeto.
@@ -74,6 +68,7 @@ Arquivos temporários sao excluídos automaticamente
     3. Commit suas mudanças (git commit -am 'Adiciona nova feature').
     4. Faça push para a branch (git push origin feature/nova-feature).
     5. Abra um Pull Request.
+
 ## Licença
 
 Licença
