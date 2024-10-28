@@ -40,13 +40,13 @@ pip install -r requirements.txt
 
 4. Crie um arquivo .env na raiz do projeto e adicione as seguintes variáveis de ambiente:
 
-OJS=<URL do OJS>
-OJS_user=<Usuário de administração do OJS>
-OJS_pass=<Senha do OJS>
-OJS_key=<Chave de API do OJS>
-DSPACE=<URL do DSpace>
-DSPACE_user=<Usuário de administração do DSpace>
-DSPACE_pass=<Senha do DSpace>
+    OJS=<URL do OJS>
+    OJS_user=<Usuário de administração do OJS>
+    OJS_pass=<Senha do OJS>
+    OJS_key=<Chave de API do OJS>
+    DSPACE=<URL do DSpace>
+    DSPACE_user=<Usuário de administração do DSpace>
+    DSPACE_pass=<Senha do DSpace>
 
 ## Uso
 Executando a Aplicação
@@ -55,7 +55,7 @@ Para executar a aplicação, use o seguinte comando:
 streamlit run app.py
 
 Gerando Relatórios
-O fluxo pode ser iniciado na rota [/](http://<URL>/reports_page).
+O fluxo pode ser iniciado na rota [http://<URL>/reports_page].
 Os relatórios em PDF são gerados automaticamente e salvos na pasta reports, ficando acessiveis pela interface web.
 
 Limpeza de Arquivos Temporários
