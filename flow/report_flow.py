@@ -14,6 +14,7 @@ import utils.front as front
 from constants.constants import TEMP_FILES, LOGS_LEVEL, LOGS_PATH
 import mimetypes
 
+logger.remove()
 logger.add(LOGS_PATH,
            level=LOGS_LEVEL,
            mode='a',
