@@ -27,6 +27,7 @@ def ojs_flow(streamlit=False):
         tool.clear_temp_files()
         logger.info('OJS flow init')
         report = ReportPDF()
+        report.delete_old_reports()
         ojs = OJS()
 
         progress = front.progress_bar(streamlit, progress, 10)

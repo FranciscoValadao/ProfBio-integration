@@ -6,6 +6,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.
 from constants.constants import LEFT_LOGO_PATH, RIGHT_LOGO_PATH
 from constants.constants import LOGS_LEVEL, LOGS_PATH
 
+from datetime import datetime, timedelta
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 from reportlab.pdfbase.ttfonts import TTFont
@@ -158,3 +159,29 @@ class ReportPDF:
             return self.pdf_name
         except Exception as e:
             logger.error(f"Failed to save PDF: {e}")
+
+    def delete_old_reports(self):
+        """
+        Deletes all report files in the 'reports' directory that are older than one week based on the date in the filename.
+        """
+        try:
+            logger.info("Starting deletion of old report files.")
+            reports_dir = 'reports'
+            current_time = datetime.now()
+            files = os.listdir(reports_dir)
+            for file_name in files:
+                if file_name.startswith('execution_report_') and file_name.endswith('.pdf'):
+                    date_str = file_name[len('execution_report_'):-4]
+                    try:
+                        file_datetime = datetime.strptime(date_str, '%d%m%Y_%H%M')
+                        delta = current_time - file_datetime
+                        if delta.days > 7:
+                            file_path = os.path.join(reports_dir, file_name)
+                            os.remove(file_path)
+                            logger.info(f"Deleted old report: {file_name}")
+                    except ValueError:
+                        logger.warning(f"Filename {file_name} does not match expected date format.")
+                        pass
+            logger.success("Old report files deletion completed.")
+        except Exception as e:
+            logger.error(f"Failed to delete old reports: {e}")
