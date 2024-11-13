@@ -96,7 +96,7 @@ class ReportPDF:
         """
         try:
             self.canvas.setFont("Helvetica", 11)
-            subtitle = f"{total_submissions} submissions were found on the OJS platform:"
+            subtitle = f"{total_submissions} submissões foram encontradas no portal do OJS:"
             self.canvas.drawString(50, self.y_position, subtitle)
             self.y_position -= 20
             logger.success(f"Subtitle created: {subtitle}")
