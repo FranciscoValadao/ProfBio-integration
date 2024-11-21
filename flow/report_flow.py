@@ -14,6 +14,7 @@ import utils.front as front
 from constants.constants import TEMP_FILES, LOGS_LEVEL, LOGS_PATH
 import mimetypes
 
+logger.remove()
 logger.add(LOGS_PATH,
            level=LOGS_LEVEL,
            mode='a',
@@ -27,6 +28,7 @@ def ojs_flow(streamlit=False):
         tool.clear_temp_files()
         logger.info('OJS flow init')
         report = ReportPDF()
+        report.delete_old_reports()
         ojs = OJS()
 
         progress = front.progress_bar(streamlit, progress, 10)
@@ -108,6 +110,7 @@ def ojs_flow(streamlit=False):
 
                         case 'PUBLISHED':
                             try:
+                                # TODO: COnsiderar nao escrever nos relatorios as publicadas (por que vao ser um valor cumulativo / talvez apenas as do ultimo periodo (mes))
                                 if not report.subtitle_created.get('PUBLISHED', False):
                                     report.create_submissions_subtitle("Publicações Concluídas:")
                                     report.subtitle_created['PUBLISHED'] = True
