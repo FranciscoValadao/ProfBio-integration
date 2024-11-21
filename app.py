@@ -14,6 +14,7 @@ pg = st.navigation([st.Page("navigation/home_page.py", title="Home Page"),
                      ])
 pg.run()
 
+#TODO passar o horario da execução para uma variavel carregada do .env e a inicalização do scheduler para uma função em config_page
 scheduler = BackgroundScheduler()
 scheduler.add_job(rotina_diaria, 'cron', hour=23, minute=59)
 scheduler.start()
