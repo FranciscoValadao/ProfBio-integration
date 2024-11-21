@@ -19,3 +19,4 @@ with col3:
 st.write('Aqui você pode visualizar os status das submissoes ao OJS e também fazer a transferência da submissão para o Dspace')
 st.write('Para começar, acesse o menu ao lado')
 st.write('Versâo 0.0.1')
+
