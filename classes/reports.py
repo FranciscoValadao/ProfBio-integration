@@ -1,6 +1,7 @@
 import os
 import sys
 
+#TODO IMPORTANTE - OS PDFS ESTAO ESCREVENDO APENAS NA PRIMEIRA PAGINA <> CORRIGIR PARA SISTEMA DE ELEMENTS
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
 
 from constants.constants import LEFT_LOGO_PATH, RIGHT_LOGO_PATH
