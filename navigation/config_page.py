@@ -60,4 +60,6 @@ with tab2:
           mime="text/plain"
      )
 with tab3:
-     st.write("Relatórios")
+     st.write("Configurações do sistema")
+     #TODO: informar o horario atual do sistema
+     #TODO: informar o horario de atualização automatica dos dados e permitir a mudança manual
