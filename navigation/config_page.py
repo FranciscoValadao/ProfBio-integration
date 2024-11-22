@@ -37,19 +37,19 @@ with tab1:
 
      if st.button('Salvar novas credenciais'):
           if creds.get('ojs_url'):
-               dotenv.set_key(dotenv_file, "OJS", st.session_state.ojs_url)
+               dotenv.set_key(dotenv_file, "OJS", st.session_state.ojs_url, quote_mode='never')
           if creds.get('ojs_user'):
-               dotenv.set_key(dotenv_file, "OJS_user", st.session_state.ojs_user)
+               dotenv.set_key(dotenv_file, "OJS_user", st.session_state.ojs_user, quote_mode='never')
           if creds.get('ojs_pass'):
-               dotenv.set_key(dotenv_file, "OJS_pass", st.session_state.ojs_pass)
+               dotenv.set_key(dotenv_file, "OJS_pass", st.session_state.ojs_pass, quote_mode='never')
           if creds.get('ojs_key'):
-               dotenv.set_key(dotenv_file, "OJS_key", st.session_state.ojs_key)
+               dotenv.set_key(dotenv_file, "OJS_key", st.session_state.ojs_key, quote_mode='never')
           if creds.get('dspace_url'):
-               dotenv.set_key(dotenv_file, "DSPACE", st.session_state.dspace_url)
+               dotenv.set_key(dotenv_file, "DSPACE", st.session_state.dspace_url, quote_mode='never')
           if creds.get('dspace_user'):
-               dotenv.set_key(dotenv_file, "DSPACE_user", st.session_state.dspace_user)
+               dotenv.set_key(dotenv_file, "DSPACE_user", st.session_state.dspace_user, quote_mode='never')
           if creds.get('dspace_pass'):
-               dotenv.set_key(dotenv_file, "DSPACE_pass", st.session_state.dspace_pass)
+               dotenv.set_key(dotenv_file, "DSPACE_pass", st.session_state.dspace_pass, quote_mode='never')
           dotenv.load_dotenv(dotenv_file, override=True)
 with tab2:
      st.write("Logs")
@@ -63,15 +63,15 @@ with tab2:
 with tab3:
      st.write("Agendamento de tarefas")
      st.write("Aqui você pode configurar o horário de execução das tarefas diárias.")
-     on = st.toggle("Editar credenciais privadas", key='timer_config')
+     on = st.toggle("Editar horário de execução", key='timer_config')
      if st.session_state.timer_config:
           creds['Hour'] = st.text_input("Hora", placeholder=os.getenv('ROUTINE_HOUR'), key='routine_hour')
           creds['Minute'] = st.text_input("Minuto", placeholder=os.getenv('ROUTINE_MINUTE'), key='routine_minute')
      if st.button('Salvar novo horário'):
           if creds.get('Hour'):
-               dotenv.set_key(dotenv_file, "ROUTINE_HOUR", st.session_state.routine_hour)
+               dotenv.set_key(dotenv_file, "ROUTINE_HOUR", st.session_state.routine_hour, quote_mode='never')
           if creds.get('Minute'):
-               dotenv.set_key(dotenv_file, "ROUTINE_MINUTE", st.session_state.routine_minute)
+               dotenv.set_key(dotenv_file, "ROUTINE_MINUTE", st.session_state.routine_minute, quote_mode='never')
           dotenv.load_dotenv(dotenv_file, override=True)
           routine_scheduler.remove_actual_routine()
           routine_scheduler.config_routine()
