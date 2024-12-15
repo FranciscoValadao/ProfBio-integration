@@ -40,7 +40,7 @@ Este é um sistema de integração entre o OJS (Open Journal Systems) e o DSpace
        sudo docker build -t profbiointegration .
 4. Construa o container:
 
-       docker run --env-file .env -v "$(pwd)/reports:/app/reports" -v "$(pwd)/temp_files:/app/temp_files" -p 8501:8501  profbio-develop
+       docker run --env-file .env -v "$(pwd)/reports:/app/reports" -v "$(pwd)/temp_files:/app/temp_files" -p 8501:8501  profbiointegration
 5. Obtenha o a URL utilizando o comando
 
        sudo docker container logs <containerhash>
