@@ -20,13 +20,29 @@ Este é um sistema de integração entre o OJS (Open Journal Systems) e o DSpace
 1. Clone o repositório:
    
        git clone https://github.com/FranciscoValadao/ProfBio-integration
-1. Crie a Imagem:
-   
-       sudo docker build -t profbiointegration .
-3. Construa o container:
 
-       docker run --env-file .env -v "$(pwd)/reports:/app/reports" -v "$(pwd)/temp_files:/app/temp_files" -p 8501:8501  profbio-develop
-4. Obtenha o a URL utilizando o comando
+2. Crie um arquivo .env na raiz do projeto e adicione as seguintes variáveis de ambiente:
+
+       OJS=<URL do OJS>
+       OJS_user=<Usuário de administração do OJS>
+       OJS_pass=<Senha do OJS>
+       OJS_key=<Chave de API do OJS>
+       DSPACE=<URL do DSpace>
+       DSPACE_user=<Usuário de administração do DSpace>
+       DSPACE_pass=<Senha do DSpace>
+
+       ROUTINE_HOUR=23
+       ROUTINE_MINUTE=43
+       TZ=America/Sao_Paulo
+   - Nota: As credenciais do DSpace deve ter seus caracteres especiais em notação ASCII. Ex.: 123+abc => 123%2Babc
+3. Crie a Imagem:
+   
+       docker build -t profbiointegration .
+   Considere o uso do comando sudo em sistemas linux. Ex.: sudo docker build -t profbiointegration .
+5. Construa o container:
+
+       docker run --env-file .env -v "$(pwd)/reports:/app/reports" -v "$(pwd)/temp_files:/app/temp_files" -p 8501:8501  profbiointegration
+6. Obtenha o a URL utilizando o comando
 
        sudo docker container logs <containerhash>
 
@@ -57,6 +73,10 @@ Este é um sistema de integração entre o OJS (Open Journal Systems) e o DSpace
        DSPACE=<URL do DSpace>
        DSPACE_user=<Usuário de administração do DSpace>
        DSPACE_pass=<Senha do DSpace>
+
+       ROUTINE_HOUR=23
+       ROUTINE_MINUTE=43
+       TZ=America/Sao_Paulo
    - Nota: As credenciais do DSpace deve ter seus caracteres especiais em notação ASCII. Ex.: 123+abc => 123%2Babc
 
 ## Uso

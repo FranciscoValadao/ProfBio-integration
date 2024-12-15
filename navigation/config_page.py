@@ -2,6 +2,7 @@ import streamlit as st
 import dotenv
 import os
 from constants.constants import LOGS_PATH
+from classes.routines import routine_scheduler
 from utils.front import generate_frontend_backgrounds
 import utils.tools as tools
 dotenv_file = dotenv.find_dotenv()
@@ -14,7 +15,7 @@ st.markdown(page_img_background, unsafe_allow_html=True)
 st.header('Configurações e Acesso')
 creds = {}
 st.write('Aqui você pode configurar o acesso ao Streamlit Debugger e outras configurações.')
-tab1, tab2, tab3 = st.tabs(["Credenciais", "Logs", "Relatórios"])
+tab1, tab2, tab3 = st.tabs(["Credenciais", "Logs", "Agendador"])
 
 with tab1:
      col1, col2 = st.columns(2)
@@ -36,19 +37,19 @@ with tab1:
 
      if st.button('Salvar novas credenciais'):
           if creds.get('ojs_url'):
-               dotenv.set_key(dotenv_file, "OJS", st.session_state.ojs_url)
+               dotenv.set_key(dotenv_file, "OJS", st.session_state.ojs_url, quote_mode='never')
           if creds.get('ojs_user'):
-               dotenv.set_key(dotenv_file, "OJS_user", st.session_state.ojs_user)
+               dotenv.set_key(dotenv_file, "OJS_user", st.session_state.ojs_user, quote_mode='never')
           if creds.get('ojs_pass'):
-               dotenv.set_key(dotenv_file, "OJS_pass", st.session_state.ojs_pass)
+               dotenv.set_key(dotenv_file, "OJS_pass", st.session_state.ojs_pass, quote_mode='never')
           if creds.get('ojs_key'):
-               dotenv.set_key(dotenv_file, "OJS_key", st.session_state.ojs_key)
+               dotenv.set_key(dotenv_file, "OJS_key", st.session_state.ojs_key, quote_mode='never')
           if creds.get('dspace_url'):
-               dotenv.set_key(dotenv_file, "DSPACE", st.session_state.dspace_url)
+               dotenv.set_key(dotenv_file, "DSPACE", st.session_state.dspace_url, quote_mode='never')
           if creds.get('dspace_user'):
-               dotenv.set_key(dotenv_file, "DSPACE_user", st.session_state.dspace_user)
+               dotenv.set_key(dotenv_file, "DSPACE_user", st.session_state.dspace_user, quote_mode='never')
           if creds.get('dspace_pass'):
-               dotenv.set_key(dotenv_file, "DSPACE_pass", st.session_state.dspace_pass)
+               dotenv.set_key(dotenv_file, "DSPACE_pass", st.session_state.dspace_pass, quote_mode='never')
           dotenv.load_dotenv(dotenv_file, override=True)
 with tab2:
      st.write("Logs")
@@ -60,6 +61,18 @@ with tab2:
           mime="text/plain"
      )
 with tab3:
-     st.write("Configurações do sistema")
-     #TODO: informar o horario atual do sistema
-     #TODO: informar o horario de atualização automatica dos dados e permitir a mudança manual
+     st.write("Agendamento de tarefas")
+     st.write("Aqui você pode configurar o horário de execução das tarefas diárias.")
+     on = st.toggle("Editar horário de execução", key='timer_config')
+     if st.session_state.timer_config:
+          creds['Hour'] = st.text_input("Hora", placeholder=os.getenv('ROUTINE_HOUR'), key='routine_hour')
+          creds['Minute'] = st.text_input("Minuto", placeholder=os.getenv('ROUTINE_MINUTE'), key='routine_minute')
+     if st.button('Salvar novo horário'):
+          if creds.get('Hour'):
+               dotenv.set_key(dotenv_file, "ROUTINE_HOUR", st.session_state.routine_hour, quote_mode='never')
+          if creds.get('Minute'):
+               dotenv.set_key(dotenv_file, "ROUTINE_MINUTE", st.session_state.routine_minute, quote_mode='never')
+          dotenv.load_dotenv(dotenv_file, override=True)
+          routine_scheduler.remove_actual_routine()
+          routine_scheduler.config_routine()
+          st.write("Horário de execução das tarefas diárias atualizado com sucesso!")
