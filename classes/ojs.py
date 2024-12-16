@@ -213,7 +213,7 @@ class OJS:
                 with open(file_path, 'wb') as f:
                     f.write(response.content)
                 logger.success(f'File {file_path} downloaded successfully.')
-                return file_path.split('\\')[-1]
+                return os.path.basename(file_path)
             else:
                 logger.error(f'Failed to download file. Status code: {response.status_code}')
                 return None

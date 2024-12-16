@@ -167,8 +167,8 @@ def dspace_flow(files, submission):
             except Exception as e:
                 publication_id = submission.get('id')
                 submission_id = submission.get('submissionId')
-                logger.error(f"""Manage file error: {e} 
-                             Publication: {publication_id} 
+                logger.error(f"""Manage file error: {e}
+                             Publication: {publication_id}
                              Submission: {submission_id}""")
 
             #TODO Tratar casos em que o upload falha
