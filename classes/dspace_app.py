@@ -124,7 +124,7 @@ class Dspace:
             r_json = response.json()
             n_pages = r_json['page']['totalPages']
             collections = r_json['_embedded']['collections']
-            for page in (range(1, n_pages)):
+            for page in (range(0, n_pages)):
                 response = requests.get(url + f'?page={page}', headers=self.headers, data={})
                 if response.status_code == 200:
                     r_json = response.json()
