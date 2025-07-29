@@ -38,12 +38,15 @@ Este é um sistema de integração entre o OJS (Open Journal Systems) e o DSpace
    ROUTINE_MINUTE=43
    TZ=America/Sao_Paulo
 
+   SYS_USER=admin
+   SYS_PASS=admin
+
    - Nota: As credenciais do DSpace deve ter seus caracteres especiais em notação ASCII. Ex.: 123+abc => 123%2Babc
-3. Crie a Imagem:
+4. Crie a Imagem:
 
    docker build -t profbiointegration .
    Considere o uso do comando sudo em sistemas linux. Ex.: sudo docker build -t profbiointegration .
-4. Construa o container:
+5. Construa o container:
 
    **MAC/linux>**
 
@@ -52,7 +55,7 @@ Este é um sistema de integração entre o OJS (Open Journal Systems) e o DSpace
    **Windows>**
 
    docker run --env-file .env -v "(path_da_sua_maquina)/reports:/app/reports" -v "(path_da_sua_maquina)/temp_files:/app/temp_files" -p 8501:8501 profbiointegration
-5. Obtenha o a URL utilizando o comando
+6. Obtenha o a URL utilizando o comando
 
    sudo docker container logs `<containerhash>`
 
