@@ -3,6 +3,7 @@ from utils.front import generate_frontend_backgrounds
 import flow.report_flow as flow
 from classes.sub_manager import RegisterRun
 import utils.tools as tool
+from flow.user_session import check_user
 
 st.set_page_config(page_title='Acompanhamento de submissões', page_icon=':checkered_flag:')
 page_img_background =  generate_frontend_backgrounds()
@@ -17,7 +18,7 @@ last_run_status = runner.retrieve_content_as_dataframe()
 st.dataframe(last_run_status, hide_index=True)
 
 
-
+check_user()
 st.markdown('### Fluxo De Integração')
 st.info("""Ao clicar no botão abaixo, o fluxo de integração será iniciado, e seguirá os seguintes passos:\n
 
