@@ -5,8 +5,11 @@ from constants.constants import LOGS_PATH
 from classes.routines import routine_scheduler
 from utils.front import generate_frontend_backgrounds
 import utils.tools as tools
+from flow.user_session import check_user
+
 dotenv_file = dotenv.find_dotenv()
 dotenv.load_dotenv(dotenv_file)
+
 
 st.set_page_config(page_title='Configurações', page_icon=':gear:')
 page_img_background =  generate_frontend_backgrounds()
@@ -15,7 +18,10 @@ st.markdown(page_img_background, unsafe_allow_html=True)
 st.header('Configurações e Acesso')
 creds = {}
 st.write('Aqui você pode configurar o acesso ao Streamlit Debugger e outras configurações.')
-tab1, tab2, tab3 = st.tabs(["Credenciais", "Logs", "Agendador"])
+
+check_user()
+
+tab1, tab2, tab3, tab4 = st.tabs(["Credenciais", "Logs", "Agendador", "Acessos"])
 
 with tab1:
      col1, col2 = st.columns(2)
@@ -76,3 +82,17 @@ with tab3:
           routine_scheduler.remove_actual_routine()
           routine_scheduler.config_routine()
           st.write("Horário de execução das tarefas diárias atualizado com sucesso!")
+with tab4:
+     st.write("Acessos")
+     st.write("Altere as credenciais de acesso ao sistema.")
+     st.toggle("Editar credenciais privadas", key='sys_creds')
+     if st.session_state.sys_creds:
+          creds['sys_user'] = st.text_input("Usuário do sistema", placeholder=os.getenv('SYS_USER'), key='sys_user')
+          creds['sys_pass'] = st.text_input("Senha do sistema", placeholder=os.getenv('SYS_PASS'), key='sys_pass')
+     if st.button('Salvar novas credenciais do sistema'):
+          if creds.get('sys_user'):
+               dotenv.set_key(dotenv_file, "SYS_USER", st.session_state.sys_user, quote_mode='never')
+          if creds.get('sys_pass'):
+               dotenv.set_key(dotenv_file, "SYS_PASS", st.session_state.sys_pass, quote_mode='never')
+          dotenv.load_dotenv(dotenv_file, override=True)
+          st.success("Credenciais do sistema atualizadas com sucesso!")
