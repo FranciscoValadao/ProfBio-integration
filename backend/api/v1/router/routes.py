@@ -8,7 +8,7 @@ from api.v1.utils.route_helpers import get_task_result
 router = APIRouter()
 
 ################################    GENERAL   #################################
-@router.get("ping", response_model=MessageResponse, status_code=200)
+@router.get("/ping", response_model=MessageResponse, status_code=200)
 async def ping():
     """Endpoint to check if the API is responsive. 
     Returns 'pong' if successful."""

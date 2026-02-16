@@ -20,7 +20,7 @@ def create_app() -> FastAPI:
     async def validation_exception_handler(request: Request, 
                                            exc:RequestValidationError):
         """Log 422 Unprocessable Entity with the variable(s) and type errors"""
-        errors = exc.errors
+        errors = exc.errors()
         for err in errors:
             loc = err.get("loc",())
             #loc is e.g. ('body', 'release_uuid') or ('body', 'selected_procedures', 0)
@@ -57,7 +57,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
         )
     
-    app.include_router(routes.router, prefix="v1")
+    app.include_router(routes.router, prefix="/v1")
     
     @app.get("/")
     async def read_root():
