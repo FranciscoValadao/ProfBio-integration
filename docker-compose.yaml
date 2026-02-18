@@ -8,6 +8,8 @@ services:
       - "8080:8080"
     depends_on:
       - postgres
+    networks:
+      - netgrid
 
   postgres:
     image: postgres:16
@@ -20,6 +22,46 @@ services:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - netgrid
+    
+  backend:
+    build: 
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: backend
+    environment:
+      - CELERY_BROKER_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672//
+      - CELERY_RESULT_BACKEND: redis://redis:6379/0
+    ports:
+      - "8080:8080"
+    networks:
+      - netgrid
 
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-guest}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - netgrid
+
+  redis:
+    image: redis:7
+    container_name: redis
+    ports:
+      - "6379:6379"
+    networks:
+      - netgrid
+ 
 volumes:
-  postgres_data:
+  postgres_data: C:\Projects\Github\Profbio-Integration\postgres_data:/var/lib/postgresql/data
+  # to use a cloud volume, create a PersistentVolume/PersistentVolumeClaim (backed by EBS or EFS) and mount it into the Postgres pod.
+
+networks:
+  netgrid:
+    driver: bridge
